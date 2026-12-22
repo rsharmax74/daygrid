@@ -1,0 +1,3600 @@
+daygrid-index.html
+100%
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#101318" id="metaThemeColor" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>DayGrid</title>
+<style>
+  :root {
+    --bg: #14171d;
+    --bg-header: #101318;
+    --surface: #1b1f27;
+    --surface-2: #232833;
+    --surface-3: #2a303d;
+    --border: #2c3340;
+    --border-cell: #3d4452;
+    --text: #f3f5f8;
+    --text-muted: #8b94a5;
+    --text-dim: #656e80;
+    --sunday-bg: rgba(239, 68, 68, 0.14);
+    --sunday-head-bg: rgba(239, 68, 68, 0.18);
+    --sunday-text: #f87171;
+    --today-col-bg: rgba(16, 185, 129, 0.08);
+    --accent: #0f9d6c;
+    --accent-hover: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.16);
+    --accent-text: #34d399;
+    --accent-fg: #ffffff;
+    --done: #10b981;
+    --miss: #ef4444;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    --col-num: 44px;
+    --col-task: 148px;
+    --col-day: 44px;
+    --row-h: 54px;
+  }
+
+  html[data-theme="amoled"] {
+    --bg: #000000;
+    --bg-header: #000000;
+    --surface: #0a0c10;
+    --surface-2: #12151c;
+    --surface-3: #1b1f29;
+    --border: #1e232e;
+    --border-cell: #2f3645;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --sunday-bg: rgba(239, 68, 68, 0.13);
+    --sunday-head-bg: rgba(239, 68, 68, 0.20);
+  }
+
+  html[data-theme="light"] {
+    --bg: #f4f6f9;
+    --bg-header: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #eef2f6;
+    --surface-3: #e2e8f0;
+    --border: #d8dee8;
+    --border-cell: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --sunday-bg: rgba(239, 68, 68, 0.08);
+    --sunday-head-bg: rgba(239, 68, 68, 0.12);
+    --sunday-text: #dc2626;
+    --today-col-bg: rgba(16, 185, 129, 0.08);
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .is-hidden {
+    display: none !important;
+    pointer-events: none !important;
+  }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* Header */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    z-index: 40;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  .brand-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  .icon-btn:hover { background: var(--surface-2); }
+  .icon-btn:active { transform: scale(0.93); background: var(--surface-3); }
+
+  .trophy-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 999px;
+    border: 1.5px solid var(--bg-header);
+    pointer-events: none;
+  }
+
+  /* Month Bar */
+  .month-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px 6px 12px;
+    background: var(--bg-header);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 35;
+  }
+
+  .month-nav-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .month-nav-btn:hover { background: var(--surface-2); }
+  .month-nav-btn:active { transform: scale(0.92); }
+
+  .month-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .month-title-btn {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    cursor: pointer;
+    padding: 2px 10px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .month-title-btn:hover { background: var(--surface-2); }
+  .month-title-btn .caret { font-size: 11px; color: var(--text-muted); }
+
+  .today-pill {
+    border: 1px solid var(--border);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .today-pill:active { transform: scale(0.96); }
+
+  /* Quick Add Bar */
+  .quick-add {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px 10px 12px;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .quick-input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0 14px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .quick-input::placeholder { color: var(--text-dim); }
+  .quick-input:focus { border-color: var(--accent-hover); }
+
+  .add-btn {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .add-btn:hover { background: var(--accent-hover); }
+  .add-btn:active { transform: scale(0.95); }
+
+  /* Main Grid Viewport */
+  .grid-viewport {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    background: var(--bg);
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    padding-right: 12px;
+  }
+
+  table.daygrid-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .daygrid-table th,
+  .daygrid-table td {
+    padding: 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .daygrid-table thead th {
+    position: sticky;
+    top: 0;
+    height: 48px;
+    background: var(--surface);
+    border-bottom: 1.5px solid var(--border);
+    z-index: 20;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .col-num {
+    width: var(--col-num);
+    min-width: var(--col-num);
+    max-width: var(--col-num);
+    text-align: center;
+    position: sticky;
+    left: 0;
+    z-index: 15;
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .col-task {
+    width: var(--col-task);
+    min-width: var(--col-task);
+    max-width: var(--col-task);
+    position: sticky;
+    left: var(--col-num);
+    z-index: 15;
+    background: var(--bg);
+    border-right: 1.5px solid var(--border);
+    text-align: left;
+  }
+
+  .daygrid-table thead th.col-num,
+  .daygrid-table thead th.col-task {
+    z-index: 30;
+    background: var(--surface);
+  }
+
+  .daygrid-table thead th.col-task {
+    padding-left: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .col-day {
+    width: var(--col-day);
+    min-width: var(--col-day);
+    max-width: var(--col-day);
+    text-align: center;
+    border-right: 1px solid rgba(128, 138, 158, 0.10);
+  }
+
+  .day-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    line-height: 1.15;
+    gap: 1px;
+  }
+
+  .day-num {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .day-dow {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  th.is-sunday {
+    background: var(--sunday-head-bg) !important;
+    color: var(--sunday-text) !important;
+  }
+  th.is-sunday .day-dow { color: var(--sunday-text); }
+
+  td.is-sunday {
+    background: var(--sunday-bg);
+  }
+
+  th.is-today {
+    background: var(--accent-soft) !important;
+    color: var(--accent-text) !important;
+    box-shadow: inset 0 -2.5px 0 var(--accent-hover), inset 1px 0 0 var(--accent), inset -1px 0 0 var(--accent);
+  }
+  th.is-today .day-dow { color: var(--accent-text); }
+
+  td.is-today {
+    background: var(--today-col-bg);
+    box-shadow: inset 1px 0 0 rgba(16, 185, 129, 0.45), inset -1px 0 0 rgba(16, 185, 129, 0.45);
+  }
+  td.is-today.is-sunday {
+    background: linear-gradient(var(--today-col-bg), var(--today-col-bg)), var(--sunday-bg);
+  }
+
+  .task-row td { height: var(--row-h); }
+
+  /* Drag-and-drop reordering */
+  .task-row {
+    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .task-row td.col-num {
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    padding: 0;
+  }
+  .task-row td.col-num:active { cursor: grabbing; }
+  .drag-handle {
+    width: 100%;
+    height: var(--row-h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 3px;
+  }
+  .grip-icon {
+    opacity: 0.34;
+    flex-shrink: 0;
+    color: var(--text-muted);
+    transition: opacity 0.15s ease, color 0.15s ease;
+  }
+  .task-row td.col-num:hover .grip-icon,
+  .task-row.is-drag-source .grip-icon {
+    opacity: 0.95;
+    color: var(--accent-text);
+  }
+  .row-num {
+    font-size: 12.5px;
+    font-weight: 700;
+    min-width: 12px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .task-row.is-drag-pending td.col-task,
+  .task-row.is-drag-pending td.col-num {
+    background: var(--surface-2);
+  }
+  .task-row.is-drag-source {
+    position: relative;
+    z-index: 25;
+    transition: none !important;
+    will-change: transform;
+  }
+  .task-row.is-drag-source td {
+    background: var(--surface-2) !important;
+    box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent);
+  }
+  .task-row.is-drag-source td.col-num {
+    box-shadow: inset 3px 0 0 var(--accent-hover), inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent);
+    cursor: grabbing;
+  }
+  .task-row.is-drag-source td.is-sunday {
+    background: linear-gradient(var(--sunday-bg), var(--sunday-bg)), var(--surface-2) !important;
+  }
+  .task-row.is-drag-source td.is-today {
+    background: linear-gradient(var(--today-col-bg), var(--today-col-bg)), var(--surface-2) !important;
+  }
+  body.is-reordering,
+  body.is-reordering * {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    cursor: grabbing !important;
+  }
+
+  .task-cell-btn {
+    width: 100%;
+    height: var(--row-h);
+    border: none;
+    background: transparent;
+    padding: 4px 8px 4px 10px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .task-cell-btn:active { background: var(--surface-2); }
+
+  .task-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .task-sched {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .check-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 2px solid var(--border-cell);
+    background: transparent;
+    color: #fff;
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+  .check-btn:active { transform: scale(0.84); }
+  .check-btn.is-offday {
+    border-style: dashed;
+    opacity: 0.42;
+  }
+  .check-btn.is-done {
+    background: var(--done);
+    border-color: var(--done);
+    opacity: 1;
+    border-style: solid;
+  }
+  .check-btn.is-miss {
+    background: var(--miss);
+    border-color: var(--miss);
+    opacity: 1;
+    border-style: solid;
+  }
+  .check-btn svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 3;
+  }
+
+  .empty-state {
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* Floating Action Button */
+  .fab {
+    position: fixed;
+    right: 18px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 30px;
+    font-weight: 400;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    z-index: 45;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .fab:hover { background: var(--accent-hover); }
+  .fab:active { transform: scale(0.92); }
+
+  /* Small Task-Free Calendar Popover */
+  .popover-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(0, 0, 0, 0.36);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: calc(108px + env(safe-area-inset-top));
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .mini-cal {
+    width: 100%;
+    max-width: 312px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .mini-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .mini-cal-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .mini-cal-dow {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .mini-cal-dow span:first-child { color: var(--sunday-text); }
+
+  .mini-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .mini-cal-day {
+    height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mini-cal-day:hover { background: var(--surface-2); }
+  .mini-cal-day.is-sun { color: var(--sunday-text); }
+  .mini-cal-day.is-muted { opacity: 0.35; }
+  .mini-cal-day.is-today {
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 800;
+  }
+
+  .mini-cal-foot {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .mini-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  /* Bottom Sheet Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(0, 0, 0, 0.58);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 500px;
+    max-height: 90dvh;
+    background: var(--surface);
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    animation: slideUp 0.18s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(28px); opacity: 0.7; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px 12px 18px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .sheet-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: none;
+    background: var(--surface-2);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .close-btn:active { transform: scale(0.92); }
+
+  .sheet-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sheet-foot {
+    padding: 12px 18px calc(14px + env(safe-area-inset-bottom)) 18px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 7px;
+  }
+
+  .text-input {
+    width: 100%;
+    height: 46px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 0 14px;
+    font-size: 15px;
+    font-weight: 500;
+    outline: none;
+  }
+  .text-input:focus { border-color: var(--accent-hover); }
+
+  /* Color Swatches */
+  .color-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px;
+    scrollbar-width: none;
+  }
+  .color-row::-webkit-scrollbar { display: none; }
+
+  .swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 2.5px solid transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    transition: transform 0.12s ease;
+  }
+  .swatch.is-selected {
+    border-color: var(--text);
+    box-shadow: 0 0 0 2px var(--surface) inset;
+    transform: scale(1.08);
+  }
+
+  .color-picker-wrap {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    position: relative;
+    cursor: pointer;
+  }
+  .color-picker-wrap input[type="color"] {
+    position: absolute;
+    inset: -6px;
+    width: 44px;
+    height: 44px;
+    border: none;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* Pill buttons */
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .custom-days-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .day-chip {
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .day-chip.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  .reorder-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn-secondary {
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 12px;
+  }
+  .btn-secondary:active { transform: scale(0.97); }
+  .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-primary {
+    flex: 1;
+    height: 46px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 16px;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-danger {
+    height: 46px;
+    border-radius: 12px;
+    border: none;
+    background: #ef4444;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0 18px;
+    flex-shrink: 0;
+  }
+  .btn-danger.is-confirm {
+    background: #b91c1c;
+    box-shadow: 0 0 0 2px #fca5a5;
+  }
+
+  /* Reminder Card */
+  .reminder-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+  }
+
+  .reminder-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .reminder-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .reminder-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Toggle Switch */
+  .switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    left: 2px;
+    top: 2px;
+    border-radius: 999px;
+    background: #ffffff;
+    transition: transform 0.18s ease;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  }
+  .switch input:checked + .slider {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .switch input:checked + .slider::before {
+    transform: translateX(20px);
+  }
+
+  .reminder-details {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sound-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .sound-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    text-align: left;
+  }
+  .sound-btn.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+    width: 12px;
+    flex-shrink: 0;
+  }
+  .eq-bars span {
+    display: block;
+    width: 2.5px;
+    background: currentColor;
+    border-radius: 2px;
+    height: 4px;
+  }
+  .sound-btn.is-playing .eq-bars span:nth-child(1) { animation: eq 0.55s ease-in-out infinite; }
+  .sound-btn.is-playing .eq-bars span:nth-child(2) { animation: eq 0.45s ease-in-out 0.12s infinite; }
+  .sound-btn.is-playing .eq-bars span:nth-child(3) { animation: eq 0.6s ease-in-out 0.24s infinite; }
+  @keyframes eq {
+    0%, 100% { height: 3px; }
+    50% { height: 12px; }
+  }
+
+  .vol-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .vol-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+  }
+
+  /* Theme & Palette Grid */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .palette-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+  .palette-card.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .palette-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  /* Stats & Achievements */
+  .stat-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .stat-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .stat-num {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .stat-lbl {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .progress-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .progress-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  .ach-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 13px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .ach-item.is-locked { opacity: 0.52; }
+  .ach-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--surface-3);
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+  .ach-item.is-unlocked .ach-icon { background: var(--accent-soft); }
+
+  /* Export / Import Cards */
+  .io-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .io-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  /* Alert Banner */
+  .alert-banner {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    max-width: 460px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1.5px solid var(--accent);
+    border-radius: 16px;
+    padding: 14px;
+    z-index: 120;
+    box-shadow: var(--shadow);
+  }
+  .alert-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .alert-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .alert-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  /* Toast */
+  .toast-stack {
+    position: fixed;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 130;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    pointer-events: none;
+    max-width: 90vw;
+  }
+  .toast {
+    background: #111827;
+    color: #f9fafb;
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    white-space: nowrap;
+  }
+
+  @media print {
+    html, body, #app, .grid-viewport {
+      height: auto !important;
+      overflow: visible !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    .header-actions, .quick-add, .fab, .popover-backdrop, .modal-backdrop, .alert-banner, .toast-stack {
+      display: none !important;
+    }
+    .col-num, .col-task, thead th {
+      position: static !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    .grip-icon { display: none !important; }
+    .check-btn { border-color: #999 !important; }
+    .check-btn.is-done { background: #10b981 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .check-btn.is-miss { background: #ef4444 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="17" rx="3"></rect>
+          <path d="M8 2v4M16 2v4M3 9h18"></path>
+          <path d="m8.5 15 2.5 2.5 4.8-5"></path>
+        </svg>
+      </div>
+      <span class="brand-title">DayGrid</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btnAchievements" aria-label="Achievements" title="Achievements">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+          <path d="M4 22h16"></path>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+        </svg>
+        <span class="trophy-badge" id="trophyBadge">0/8</span>
+      </button>
+      <button class="icon-btn" id="btnStats" aria-label="Stats" title="Statistics">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"></path>
+          <path d="M7 16v-5M12 16V8M17 16v-3"></path>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btnTheme" aria-label="Theme and Palettes" title="Theme & Palettes">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+          <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+          <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+          <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btnIO" aria-label="Export or Import" title="Export / Import (Excel & PDF)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="month-bar">
+    <button class="month-nav-btn" id="btnPrevMonth" aria-label="Previous Month">◀</button>
+    <div class="month-center">
+      <button class="month-title-btn" id="btnMonthTitle" aria-label="Open Calendar">
+        <span id="monthTitleText">December 2026</span>
+        <span class="caret">▾</span>
+      </button>
+      <button class="today-pill" id="btnTodayPill">Today</button>
+    </div>
+    <button class="month-nav-btn" id="btnNextMonth" aria-label="Next Month">▶</button>
+  </section>
+
+  <form class="quick-add" id="quickAddForm">
+    <input type="text" class="quick-input" id="quickInput" placeholder="Write a task to add to your sheet..." maxlength="60" autocomplete="off" />
+    <button type="submit" class="add-btn">Add</button>
+  </form>
+
+  <main class="grid-viewport" id="gridViewport">
+    <table class="daygrid-table" id="gridTable">
+      <thead id="gridHead"></thead>
+      <tbody id="gridBody"></tbody>
+    </table>
+    <div class="empty-state is-hidden" id="emptyState">
+      No tasks yet. Type a task above or tap <b>+</b> to add your first habit.
+    </div>
+  </main>
+
+  <button class="fab" id="btnFab" aria-label="Add Task">+</button>
+</div>
+
+<!-- Small Task-Free Calendar Popover -->
+<div class="popover-backdrop is-hidden" id="calPopover">
+  <div class="mini-cal" id="miniCal">
+    <div class="mini-cal-head">
+      <button class="month-nav-btn" id="calPrev" aria-label="Previous Month">◀</button>
+      <div class="mini-cal-title" id="calTitle">December 2026</div>
+      <button class="month-nav-btn" id="calNext" aria-label="Next Month">▶</button>
+    </div>
+    <div class="mini-cal-dow">
+      <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+    </div>
+    <div class="mini-cal-grid" id="calGrid"></div>
+    <div class="mini-cal-foot">
+      <button class="mini-btn" id="calClose">Close</button>
+      <button class="mini-btn primary" id="calToday">Jump to Today</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Task Modal -->
+<div class="modal-backdrop is-hidden" id="taskModal">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="sheet-head">
+      <span class="sheet-title" id="taskModalTitle">Edit Task</span>
+      <button class="close-btn" id="taskModalClose" aria-label="Close">×</button>
+    </div>
+    <div class="sheet-body">
+      <div>
+        <div class="field-label">Task Name</div>
+        <input type="text" class="text-input" id="taskNameInput" placeholder="e.g. Exercise 15 min" maxlength="60" />
+      </div>
+
+      <div>
+        <div class="field-label">Color</div>
+        <div class="color-row" id="taskColorRow"></div>
+      </div>
+
+      <div>
+        <div class="field-label">Schedule Days</div>
+        <div class="pill-row" id="schedulePresetRow">
+          <button type="button" class="pill" data-sched="daily">Daily</button>
+          <button type="button" class="pill" data-sched="weekdays">Mon-Fri</button>
+          <button type="button" class="pill" data-sched="weekends">Weekends</button>
+          <button type="button" class="pill" data-sched="custom">Custom</button>
+        </div>
+        <div class="custom-days-row is-hidden" id="customDaysRow">
+          <button type="button" class="day-chip" data-dow="0">Su</button>
+          <button type="button" class="day-chip" data-dow="1">Mo</button>
+          <button type="button" class="day-chip" data-dow="2">Tu</button>
+          <button type="button" class="day-chip" data-dow="3">We</button>
+          <button type="button" class="day-chip" data-dow="4">Th</button>
+          <button type="button" class="day-chip" data-dow="5">Fr</button>
+          <button type="button" class="day-chip" data-dow="6">Sa</button>
+        </div>
+      </div>
+
+      <div class="reorder-row" id="reorderRow">
+        <button type="button" class="btn-secondary" id="btnMoveUp">↑ Move Up</button>
+        <button type="button" class="btn-secondary" id="btnMoveDown">↓ Move Down</button>
+      </div>
+
+      <div>
+        <div class="field-label">Reminder</div>
+        <div class="reminder-card">
+          <div class="reminder-top">
+            <div>
+              <div class="reminder-title">Enable Reminder</div>
+              <div class="reminder-sub">Chime &amp; in-app alert banner</div>
+            </div>
+            <label class="switch" aria-label="Enable Reminder">
+              <input type="checkbox" id="remEnabled" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="reminder-details is-hidden" id="remDetails">
+            <div>
+              <div class="field-label">Reminder Time</div>
+              <input type="time" class="text-input" id="remTime" value="09:00" />
+            </div>
+            <div>
+              <div class="field-label">Sound (12 Synthesized Tones)</div>
+              <div class="sound-grid" id="soundGrid"></div>
+            </div>
+            <div>
+              <div class="field-label">Volume: <span id="remVolLabel">80%</span></div>
+              <div class="vol-row">
+                <input type="range" id="remVolume" min="0" max="100" value="80" />
+              </div>
+            </div>
+            <div>
+              <div class="field-label">Repeat</div>
+              <div class="pill-row" id="remRepeatRow">
+                <button type="button" class="pill" data-repeat="1">Once</button>
+                <button type="button" class="pill" data-repeat="2">2×</button>
+                <button type="button" class="pill" data-repeat="3">3×</button>
+                <button type="button" class="pill" data-repeat="loop">Loop</button>
+              </div>
+            </div>
+            <div class="reorder-row">
+              <button type="button" class="btn-secondary" id="btnPreviewSound">▶ Play Sound</button>
+              <button type="button" class="btn-secondary" id="btnTestBanner">🔔 Test Alert Banner</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn-danger" id="btnDeleteTask">Delete</button>
+      <button type="button" class="btn-primary" id="btnSaveTask">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Theme & Color Palettes Modal -->
+<div class="modal-backdrop is-hidden" id="themeModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">Theme &amp; Color Palettes</span>
+      <button class="close-btn" data-close="themeModal" aria-label="Close">×</button>
+    </div>
+    <div class="sheet-body">
+      <div>
+        <div class="field-label">Appearance</div>
+        <div class="theme-grid" id="themeModeRow">
+          <button type="button" class="pill" data-theme-mode="system">System</button>
+          <button type="button" class="pill" data-theme-mode="dark">Dark</button>
+          <button type="button" class="pill" data-theme-mode="amoled">AMOLED</button>
+          <button type="button" class="pill" data-theme-mode="light">Light</button>
+        </div>
+      </div>
+      <div>
+        <div class="field-label">Color Palette</div>
+        <div class="palette-grid" id="paletteGrid"></div>
+      </div>
+      <div>
+        <div class="field-label">Custom Accent Color</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="color-picker-wrap" style="width:44px;height:40px;">
+            <input type="color" id="customAccentInput" value="#10b981" />
+          </div>
+          <span style="font-size:13px;color:var(--text-muted);" id="customAccentLabel">#10B981</span>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn-primary" data-close="themeModal">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Modal -->
+<div class="modal-backdrop is-hidden" id="statsModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title" id="statsTitle">Monthly Stats</span>
+      <button class="close-btn" data-close="statsModal" aria-label="Close">×</button>
+    </div>
+    <div class="sheet-body" id="statsBody"></div>
+    <div class="sheet-foot">
+      <button type="button" class="btn-primary" data-close="statsModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Achievements Modal -->
+<div class="modal-backdrop is-hidden" id="achModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">Achievements</span>
+      <button class="close-btn" data-close="achModal" aria-label="Close">×</button>
+    </div>
+    <div class="sheet-body" id="achBody"></div>
+    <div class="sheet-foot">
+      <button type="button" class="btn-primary" data-close="achModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export / Import Modal (Excel & PDF only) -->
+<div class="modal-backdrop is-hidden" id="ioModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">Export &amp; Import</span>
+      <button class="close-btn" data-close="ioModal" aria-label="Close">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="io-card">
+        <div class="field-label" style="margin:0;">Export Sheet</div>
+        <div class="io-desc">Save your current month and full DayGrid backup in Excel (.xlsx) or PDF (.pdf) format.</div>
+        <div class="reorder-row">
+          <button type="button" class="btn-primary" id="btnExportExcel">Export Excel (.xlsx)</button>
+          <button type="button" class="btn-secondary" id="btnExportPdf">Export PDF (.pdf)</button>
+        </div>
+      </div>
+      <div class="io-card">
+        <div class="field-label" style="margin:0;">Import Sheet</div>
+        <div class="io-desc">Import a DayGrid Excel (.xlsx) or DayGrid-exported PDF (.pdf) file to restore your tasks, reminders, and checkmarks.</div>
+        <button type="button" class="btn-secondary" id="btnImportFile" style="width:100%;">Choose Excel (.xlsx) or PDF (.pdf)</button>
+        <input type="file" id="importFileInput" accept=".xlsx,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/pdf" class="is-hidden" />
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn-primary" data-close="ioModal">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Active Reminder Alert Banner -->
+<div class="alert-banner is-hidden" id="alertBanner" role="alert">
+  <div class="alert-title" id="alertTitle">Task Reminder</div>
+  <div class="alert-sub" id="alertSub">Time to complete your habit!</div>
+  <div class="alert-actions">
+    <button type="button" class="btn-primary" id="alertDone" style="height:38px;font-size:13px;">Mark Done</button>
+    <button type="button" class="btn-secondary" id="alertSnooze" style="height:38px;font-size:12.5px;">Snooze 5m</button>
+    <button type="button" class="btn-secondary" id="alertDismiss" style="height:38px;font-size:12.5px;">Dismiss</button>
+  </div>
+</div>
+
+<!-- Toast Stack -->
+<div class="toast-stack is-hidden" id="toastStack"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const STORAGE_KEY = "daygrid_state_v5";
+  const LEGACY_KEYS = ["daygrid_state_v4", "daygrid_state_v3", "daygrid_state_v2", "daygrid_state_v1"];
+  const MAX_LOOP_CYCLES = 20;
+
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const DOW_LONG = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const DOW_SHORT = ["Su","Mo","Tu","We","Th","Fr","Sa"];
+
+  const TASK_COLORS = [
+    "#10b981", "#38bdf8", "#a78bfa", "#fbbf24", "#c084fc",
+    "#fb923c", "#818cf8", "#2dd4bf", "#a3e635", "#fb7185"
+  ];
+
+  const PALETTES = [
+    { id: "emerald", name: "Emerald", hex: "#10b981", dark: "#0f9d6c", text: "#34d399" },
+    { id: "ocean",   name: "Ocean",   hex: "#06b6d4", dark: "#0891b2", text: "#22d3ee" },
+    { id: "violet",  name: "Violet",  hex: "#8b5cf6", dark: "#7c3aed", text: "#a78bfa" },
+    { id: "amber",   name: "Amber",   hex: "#f59e0b", dark: "#d97706", text: "#fbbf24" },
+    { id: "rose",    name: "Rose",    hex: "#f43f5e", dark: "#e11d48", text: "#fb7185" },
+    { id: "lime",    name: "Lime",    hex: "#84cc16", dark: "#65a30d", text: "#a3e635" },
+    { id: "sapphire",name: "Sapphire",hex: "#3b82f6", dark: "#2563eb", text: "#60a5fa" },
+    { id: "slate",   name: "Slate",   hex: "#64748b", dark: "#475569", text: "#94a3b8" }
+  ];
+
+  const SOUNDS = [
+    { id: "soft-chime",      name: "Soft Chime" },
+    { id: "crystal-bell",    name: "Crystal Bell" },
+    { id: "sunrise-marimba", name: "Sunrise Marimba" },
+    { id: "gentle-harp",     name: "Gentle Harp" },
+    { id: "digital-ping",    name: "Digital Ping" },
+    { id: "woodblock",       name: "Warm Woodblock" },
+    { id: "zen-bowl",        name: "Zen Bowl" },
+    { id: "crisp-beep",      name: "Crisp Beep" },
+    { id: "sky-flute",       name: "Sky Flute" },
+    { id: "retro-coin",      name: "Retro Coin" },
+    { id: "pulse-alert",     name: "Pulse Alert" },
+    { id: "morning-chord",   name: "Morning Chord" }
+  ];
+
+  function uid() {
+    return "t_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function dateKey(y, m, d) { return y + "-" + pad2(m + 1) + "-" + pad2(d); }
+
+  function parseToday() {
+    const now = new Date();
+    return { y: now.getFullYear(), m: now.getMonth(), d: now.getDate(), dow: now.getDay() };
+  }
+
+  function defaultReminder() {
+    return { enabled: false, time: "09:00", sound: "soft-chime", volume: 80, repeat: "1" };
+  }
+
+  function defaultState() {
+    return {
+      version: 5,
+      themeMode: "dark",
+      paletteId: "emerald",
+      customAccent: "#10b981",
+      tasks: [
+        { id: "t1", name: "Exercise 15 min", color: "#10b981", schedule: "daily",    customDays: [0,1,2,3,4,5,6], reminder: defaultReminder() },
+        { id: "t2", name: "Water 1 Glass",   color: "#38bdf8", schedule: "daily",    customDays: [0,1,2,3,4,5,6], reminder: defaultReminder() },
+        { id: "t3", name: "Sociology",       color: "#a78bfa", schedule: "weekdays", customDays: [1,2,3,4,5],     reminder: defaultReminder() },
+        { id: "t4", name: "Skills",          color: "#fbbf24", schedule: "daily",    customDays: [0,1,2,3,4,5,6], reminder: defaultReminder() },
+        { id: "t5", name: "English",         color: "#c084fc", schedule: "daily",    customDays: [0,1,2,3,4,5,6], reminder: defaultReminder() },
+        { id: "t6", name: "Reading",         color: "#fb923c", schedule: "daily",    customDays: [0,1,2,3,4,5,6], reminder: defaultReminder() },
+        { id: "t7", name: "Science",         color: "#818cf8", schedule: "weekdays", customDays: [1,2,3,4,5],     reminder: defaultReminder() }
+      ],
+      records: {}
+    };
+  }
+
+  function sanitizeHex(c, fallback) {
+    return (typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c)) ? c : fallback;
+  }
+
+  function sanitizeReminder(r) {
+    const base = defaultReminder();
+    if (!r || typeof r !== "object") return base;
+    const validSound = SOUNDS.some(s => s.id === r.sound) ? r.sound : "soft-chime";
+    const timeStr = (typeof r.time === "string" && /^\d{2}:\d{2}$/.test(r.time)) ? r.time : "09:00";
+    const vol = Number.isFinite(Number(r.volume)) ? Math.max(0, Math.min(100, Number(r.volume))) : 80;
+    const rep = ["1","2","3","loop"].includes(String(r.repeat)) ? String(r.repeat) : "1";
+    return { enabled: Boolean(r.enabled), time: timeStr, sound: validSound, volume: vol, repeat: rep };
+  }
+
+  function sanitizeTask(t, idx) {
+    if (!t || typeof t !== "object") return null;
+    const name = String(t.name || "").trim().slice(0, 60);
+    if (!name) return null;
+    const sched = ["daily","weekdays","weekends","custom"].includes(t.schedule) ? t.schedule : "daily";
+    let customDays = Array.isArray(t.customDays) ? t.customDays.map(Number).filter(n => n >= 0 && n <= 6) : [0,1,2,3,4,5,6];
+    customDays = Array.from(new Set(customDays)).sort();
+    if (!customDays.length) customDays = [0,1,2,3,4,5,6];
+    return {
+      id: typeof t.id === "string" && t.id.trim() ? t.id.trim() : "t_" + idx + "_" + Date.now().toString(36),
+      name,
+      color: sanitizeHex(t.color, TASK_COLORS[idx % TASK_COLORS.length]),
+      schedule: sched,
+      customDays,
+      reminder: sanitizeReminder(t.reminder)
+    };
+  }
+
+  function sanitizeState(raw) {
+    if (!raw || typeof raw !== "object") return defaultState();
+    const themeMode = ["system","dark","amoled","light"].includes(raw.themeMode) ? raw.themeMode : "dark";
+    const paletteId = PALETTES.some(p => p.id === raw.paletteId) || raw.paletteId === "custom" ? raw.paletteId : "emerald";
+    const customAccent = sanitizeHex(raw.customAccent, "#10b981");
+    const tasks = Array.isArray(raw.tasks) ? raw.tasks.map(sanitizeTask).filter(Boolean) : [];
+    const records = {};
+    if (raw.records && typeof raw.records === "object") {
+      for (const dk of Object.keys(raw.records)) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) continue;
+        const dayObj = raw.records[dk];
+        if (!dayObj || typeof dayObj !== "object") continue;
+        const cleanDay = {};
+        for (const tid of Object.keys(dayObj)) {
+          const val = dayObj[tid];
+          if (val === "done" || val === "miss" || val === 1 || val === 2) {
+            cleanDay[tid] = (val === 1 || val === "done") ? "done" : "miss";
+          }
+        }
+        if (Object.keys(cleanDay).length) records[dk] = cleanDay;
+      }
+    }
+    return { version: 5, themeMode, paletteId, customAccent, tasks, records };
+  }
+
+  function loadState() {
+    try {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (const k of LEGACY_KEYS) {
+          const old = localStorage.getItem(k);
+          if (old) { raw = old; break; }
+        }
+      }
+      if (!raw) {
+        const fresh = defaultState();
+        saveState(fresh);
+        return fresh;
+      }
+      const clean = sanitizeState(JSON.parse(raw));
+      saveState(clean);
+      return clean;
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState(s) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s || state));
+    } catch (e) {}
+  }
+
+  let state = loadState();
+  let today = parseToday();
+  let viewYear = today.y;
+  let viewMonth = today.m;
+  let calYear = today.y;
+  let calMonth = today.m;
+  let scrollRafPending = false;
+  let lastScrollDateKey = dateKey(today.y, today.m, today.d);
+
+  let editingTaskId = null;
+  let draftColor = TASK_COLORS[0];
+  let draftSchedule = "daily";
+  let draftCustomDays = [0,1,2,3,4,5,6];
+  let draftSound = "soft-chime";
+  let draftRepeat = "1";
+  let deleteConfirmTimer = null;
+
+  const firedMinutes = new Set();
+  const snoozedReminders = {};
+  let activeAlertTaskId = null;
+
+  const $ = id => document.getElementById(id);
+
+  function showToast(msg) {
+    const stack = $("toastStack");
+    stack.classList.remove("is-hidden");
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    stack.appendChild(el);
+    setTimeout(() => {
+      el.remove();
+      if (!stack.children.length) stack.classList.add("is-hidden");
+    }, 2400);
+  }
+
+  /* ---------- Web Audio Synthesizer (12 Sounds, Singleton) ---------- */
+  let audioCtx = null;
+  let activeNodes = [];
+  let activeTimers = [];
+  let playingSoundId = null;
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function stopAllAudio() {
+    activeTimers.forEach(t => clearTimeout(t));
+    activeTimers = [];
+    activeNodes.forEach(n => {
+      try { if (typeof n.stop === "function") n.stop(); } catch (_) {}
+      try { if (typeof n.disconnect === "function") n.disconnect(); } catch (_) {}
+    });
+    activeNodes = [];
+    playingSoundId = null;
+    updatePlayingUI();
+  }
+
+  function updatePlayingUI() {
+    document.querySelectorAll(".sound-btn").forEach(btn => {
+      btn.classList.toggle("is-playing", btn.dataset.sound === playingSoundId);
+    });
+    const pBtn = $("btnPreviewSound");
+    if (pBtn) pBtn.textContent = playingSoundId ? "■ Stop Sound" : "▶ Play Sound";
+  }
+
+  function tone(ctx, freq, startOffset, dur, type, vol, endFreq) {
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(Math.max(0.001, vol), now + Math.min(0.025, dur * 0.25));
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.03);
+    activeNodes.push(osc, gain);
+  }
+
+  function playOneCycle(soundId, volumePct) {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return 700;
+    const v = Math.max(0, Math.min(1, volumePct / 100)) * 0.35;
+    if (v <= 0.0005) return 500;
+    switch (soundId) {
+      case "soft-chime":
+        tone(ctx, 523.25, 0, 0.38, "sine", v);
+        tone(ctx, 659.25, 0.14, 0.45, "sine", v * 0.85);
+        tone(ctx, 783.99, 0.28, 0.55, "sine", v * 0.75);
+        return 1000;
+      case "crystal-bell":
+        tone(ctx, 1046.5, 0, 0.75, "sine", v);
+        tone(ctx, 2093.0, 0, 0.45, "triangle", v * 0.35);
+        tone(ctx, 1567.98, 0.2, 0.65, "sine", v * 0.65);
+        return 1000;
+      case "sunrise-marimba":
+        tone(ctx, 392.0, 0, 0.22, "triangle", v);
+        tone(ctx, 493.88, 0.12, 0.22, "triangle", v);
+        tone(ctx, 587.33, 0.24, 0.25, "triangle", v);
+        tone(ctx, 783.99, 0.36, 0.42, "triangle", v * 0.9);
+        return 950;
+      case "gentle-harp":
+        [261.63, 329.63, 392.0, 493.88, 523.25].forEach((f, i) => {
+          tone(ctx, f, i * 0.08, 0.65, "sine", v * (0.9 - i * 0.08));
+        });
+        return 1150;
+      case "digital-ping":
+        tone(ctx, 880, 0, 0.14, "sine", v);
+        tone(ctx, 1320, 0.13, 0.26, "sine", v * 0.9);
+        return 650;
+      case "woodblock":
+        tone(ctx, 760, 0, 0.07, "triangle", v * 1.1, 420);
+        tone(ctx, 980, 0.14, 0.08, "triangle", v, 520);
+        return 550;
+      case "zen-bowl":
+        tone(ctx, 220, 0, 1.3, "sine", v * 0.9);
+        tone(ctx, 441.5, 0.01, 1.15, "sine", v * 0.45);
+        tone(ctx, 662, 0.02, 0.85, "sine", v * 0.22);
+        return 1450;
+      case "crisp-beep":
+        tone(ctx, 1000, 0, 0.11, "square", v * 0.35);
+        tone(ctx, 1000, 0.18, 0.11, "square", v * 0.35);
+        return 550;
+      case "sky-flute":
+        tone(ctx, 587.33, 0, 0.35, "sine", v * 0.85, 600);
+        tone(ctx, 783.99, 0.30, 0.48, "sine", v * 0.8, 795);
+        return 980;
+      case "retro-coin":
+        tone(ctx, 987.77, 0, 0.08, "square", v * 0.32);
+        tone(ctx, 1318.51, 0.08, 0.30, "square", v * 0.32);
+        return 620;
+      case "pulse-alert":
+        tone(ctx, 660, 0, 0.16, "sawtooth", v * 0.28, 740);
+        tone(ctx, 880, 0.22, 0.16, "sawtooth", v * 0.28, 960);
+        tone(ctx, 660, 0.44, 0.18, "sawtooth", v * 0.28, 740);
+        return 850;
+      case "morning-chord":
+        tone(ctx, 261.63, 0, 0.95, "triangle", v * 0.65);
+        tone(ctx, 329.63, 0.03, 0.95, "sine", v * 0.65);
+        tone(ctx, 392.0, 0.06, 0.95, "sine", v * 0.65);
+        tone(ctx, 523.25, 0.09, 1.0, "sine", v * 0.55);
+        return 1250;
+      default:
+        tone(ctx, 660, 0, 0.35, "sine", v);
+        return 650;
+    }
+  }
+
+  function playReminderSound(soundId, volumePct, repeatMode) {
+    stopAllAudio();
+    playingSoundId = soundId;
+    updatePlayingUI();
+    const maxCycles = repeatMode === "loop" ? MAX_LOOP_CYCLES : Math.max(1, parseInt(repeatMode, 10) || 1);
+    let count = 0;
+    function step() {
+      if (playingSoundId !== soundId || count >= maxCycles) {
+        if (playingSoundId === soundId) stopAllAudio();
+        return;
+      }
+      count++;
+      const dur = playOneCycle(soundId, volumePct);
+      const t = setTimeout(step, dur + 220);
+      activeTimers.push(t);
+    }
+    step();
+  }
+
+  /* ---------- Theme & Color Palettes ---------- */
+  function hexToRgba(hex, alpha) {
+    const clean = hex.replace("#", "");
+    const n = parseInt(clean, 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+  }
+
+  function darkenHex(hex, factor) {
+    const clean = hex.replace("#", "");
+    const n = parseInt(clean, 16);
+    const r = Math.max(0, Math.round(((n >> 16) & 255) * factor));
+    const g = Math.max(0, Math.round(((n >> 8) & 255) * factor));
+    const b = Math.max(0, Math.round((n & 255) * factor));
+    return "#" + [r,g,b].map(v => v.toString(16).padStart(2, "0")).join("");
+  }
+
+  const sysMedia = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function applyTheme() {
+    let resolved = state.themeMode;
+    if (resolved === "system") {
+      resolved = (!sysMedia || sysMedia.matches) ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", resolved);
+
+    const pal = PALETTES.find(p => p.id === state.paletteId);
+    const accentHover = pal ? pal.hex : state.customAccent;
+    const accentMain = pal ? pal.dark : darkenHex(state.customAccent, 0.86);
+    const accentText = resolved === "light" ? accentMain : (pal ? pal.text : state.customAccent);
+
+    const root = document.documentElement.style;
+    root.setProperty("--accent", accentMain);
+    root.setProperty("--accent-hover", accentHover);
+    root.setProperty("--accent-soft", hexToRgba(accentHover, resolved === "light" ? 0.14 : 0.18));
+    root.setProperty("--accent-text", accentText);
+    root.setProperty("--today-col-bg", hexToRgba(accentHover, resolved === "light" ? 0.08 : 0.09));
+    root.setProperty("--done", accentHover);
+
+    const metaColor = resolved === "amoled" ? "#000000" : (resolved === "light" ? "#ffffff" : "#101318");
+    const meta = $("metaThemeColor");
+    if (meta) meta.setAttribute("content", metaColor);
+  }
+  if (sysMedia && typeof sysMedia.addEventListener === "function") {
+    sysMedia.addEventListener("change", () => { if (state.themeMode === "system") applyTheme(); });
+  }
+
+  /* ---------- Schedule Helpers ---------- */
+  function isScheduledOn(task, dow) {
+    if (task.schedule === "daily") return true;
+    if (task.schedule === "weekdays") return dow >= 1 && dow <= 5;
+    if (task.schedule === "weekends") return dow === 0 || dow === 6;
+    return Array.isArray(task.customDays) ? task.customDays.includes(dow) : true;
+  }
+
+  function scheduleSubLabel(task) {
+    if (task.schedule === "daily") return "";
+    if (task.schedule === "weekdays") return "Mon-Fri";
+    if (task.schedule === "weekends") return "Weekends";
+    if (Array.isArray(task.customDays) && task.customDays.length) {
+      return task.customDays.map(d => DOW_SHORT[d]).join(" ");
+    }
+    return "";
+  }
+
+  function daysInMonth(y, m) {
+    return new Date(y, m + 1, 0).getDate();
+  }
+
+  function svgCheck() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  }
+  function svgCross() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+  }
+
+  function getStickyWidth() {
+    const numEl = $("gridHead").querySelector(".col-num");
+    const taskEl = $("gridHead").querySelector(".col-task");
+    return (numEl ? numEl.offsetWidth : 44) + (taskEl ? taskEl.offsetWidth : 148);
+  }
+
+  function renderGrid() {
+    if (dragState.active || dragState.pending) cancelActiveDrag();
+    $("monthTitleText").textContent = MONTHS[viewMonth] + " " + viewYear;
+    const totalDays = daysInMonth(viewYear, viewMonth);
+
+    const head = $("gridHead");
+    const trH = document.createElement("tr");
+    const thNum = document.createElement("th");
+    thNum.className = "col-num";
+    thNum.textContent = "#";
+    const thTask = document.createElement("th");
+    thTask.className = "col-task";
+    thTask.textContent = "To Do List";
+    trH.appendChild(thNum);
+    trH.appendChild(thTask);
+
+    for (let d = 1; d <= totalDays; d++) {
+      const dow = new Date(viewYear, viewMonth, d).getDay();
+      const th = document.createElement("th");
+      th.className = "col-day";
+      th.dataset.day = String(d);
+      if (dow === 0) th.classList.add("is-sunday");
+      if (viewYear === today.y && viewMonth === today.m && d === today.d) th.classList.add("is-today");
+      th.innerHTML = '<div class="day-head"><span class="day-num">' + d + '</span><span class="day-dow">' + DOW_SHORT[dow] + '</span></div>';
+      trH.appendChild(th);
+    }
+    head.innerHTML = "";
+    head.appendChild(trH);
+
+    const body = $("gridBody");
+    body.innerHTML = "";
+    $("emptyState").classList.toggle("is-hidden", state.tasks.length > 0);
+
+    const frag = document.createDocumentFragment();
+    state.tasks.forEach((task, idx) => {
+      const tr = document.createElement("tr");
+      tr.className = "task-row";
+
+      tr.dataset.index = String(idx);
+      tr.dataset.taskId = task.id;
+
+      const tdNum = document.createElement("td");
+      tdNum.className = "col-num";
+      tdNum.title = "Drag to reorder";
+      tdNum.innerHTML =
+        '<div class="drag-handle" aria-label="Drag to reorder ' + escHtml(task.name) + '">' +
+        '<svg class="grip-icon" viewBox="0 0 8 14" width="7" height="12" fill="currentColor" aria-hidden="true">' +
+        '<circle cx="2" cy="3" r="1.1"></circle><circle cx="6" cy="3" r="1.1"></circle>' +
+        '<circle cx="2" cy="7" r="1.1"></circle><circle cx="6" cy="7" r="1.1"></circle>' +
+        '<circle cx="2" cy="11" r="1.1"></circle><circle cx="6" cy="11" r="1.1"></circle>' +
+        '</svg><span class="row-num">' + (idx + 1) + '</span></div>';
+      tdNum.addEventListener("pointerdown", e => onRowPointerDown(e, idx, tr, false));
+
+      const tdTask = document.createElement("td");
+      tdTask.className = "col-task";
+      const tBtn = document.createElement("button");
+      tBtn.type = "button";
+      tBtn.className = "task-cell-btn";
+      tBtn.addEventListener("pointerdown", e => onRowPointerDown(e, idx, tr, true));
+      tBtn.addEventListener("contextmenu", e => { if (dragState.active || dragState.pending) e.preventDefault(); });
+      tBtn.addEventListener("click", e => {
+        if (Date.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); return; }
+        openTaskModal(task.id);
+      });
+      const nm = document.createElement("span");
+      nm.className = "task-name";
+      nm.style.color = task.color;
+      nm.textContent = task.name;
+      tBtn.appendChild(nm);
+      const sub = scheduleSubLabel(task);
+      if (sub) {
+        const sc = document.createElement("span");
+        sc.className = "task-sched";
+        sc.textContent = sub;
+        tBtn.appendChild(sc);
+      }
+      tdTask.appendChild(tBtn);
+
+      tr.appendChild(tdNum);
+      tr.appendChild(tdTask);
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dow = new Date(viewYear, viewMonth, d).getDay();
+        const dk = dateKey(viewYear, viewMonth, d);
+        const val = (state.records[dk] && state.records[dk][task.id]) || "";
+        const scheduled = isScheduledOn(task, dow);
+
+        const td = document.createElement("td");
+        td.className = "col-day";
+        if (dow === 0) td.classList.add("is-sunday");
+        if (viewYear === today.y && viewMonth === today.m && d === today.d) td.classList.add("is-today");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "check-btn";
+        if (!scheduled && !val) btn.classList.add("is-offday");
+        if (val === "done") {
+          btn.classList.add("is-done");
+          btn.innerHTML = svgCheck();
+        } else if (val === "miss") {
+          btn.classList.add("is-miss");
+          btn.innerHTML = svgCross();
+        }
+        btn.setAttribute("aria-label", task.name + " " + dk + " " + (val || "empty"));
+        btn.addEventListener("click", () => cycleCell(task.id, dk, btn, scheduled));
+        td.appendChild(btn);
+        tr.appendChild(td);
+      }
+      frag.appendChild(tr);
+    });
+    body.appendChild(frag);
+
+    updateTrophyBadge();
+    updateTodayPill();
+  }
+
+  /* ---------- Drag-and-Drop Row Reordering (Touch + Mouse, Anti-Freeze) ---------- */
+  let suppressClickUntil = 0;
+  const dragState = {
+    pending: false,
+    active: false,
+    pointerId: null,
+    pointerType: "touch",
+    startIndex: -1,
+    targetIndex: -1,
+    startClientX: 0,
+    startClientY: 0,
+    lastClientY: 0,
+    startScrollTop: 0,
+    minDy: 0,
+    maxDy: 0,
+    sourceRow: null,
+    rows: [],
+    holdTimer: null,
+    autoScrollRaf: null,
+    captureEl: null
+  };
+
+  function blockTouchMoveDuringDrag(e) {
+    if (dragState.active && e.cancelable) e.preventDefault();
+  }
+
+  function clearDragTimersAndRaf() {
+    if (dragState.holdTimer) {
+      clearTimeout(dragState.holdTimer);
+      dragState.holdTimer = null;
+    }
+    if (dragState.autoScrollRaf) {
+      cancelAnimationFrame(dragState.autoScrollRaf);
+      dragState.autoScrollRaf = null;
+    }
+  }
+
+  function resetDragStyles() {
+    if (dragState.sourceRow) {
+      dragState.sourceRow.classList.remove("is-drag-pending", "is-drag-source");
+      dragState.sourceRow.style.transform = "";
+    }
+    dragState.rows.forEach(r => {
+      r.el.classList.remove("is-drag-pending", "is-drag-source");
+      r.el.style.transform = "";
+    });
+    document.body.classList.remove("is-reordering");
+  }
+
+  function cancelActiveDrag() {
+    if (!dragState.pending && !dragState.active) return;
+    const wasActive = dragState.active;
+    clearDragTimersAndRaf();
+    document.removeEventListener("pointermove", onDragPointerMove);
+    document.removeEventListener("pointerup", onDragPointerUp);
+    document.removeEventListener("pointercancel", onDragPointerCancel);
+    document.removeEventListener("touchmove", blockTouchMoveDuringDrag);
+    if (dragState.captureEl && dragState.pointerId !== null) {
+      try { dragState.captureEl.releasePointerCapture(dragState.pointerId); } catch (_) {}
+    }
+    resetDragStyles();
+    if (wasActive) suppressClickUntil = Date.now() + 350;
+    dragState.pending = false;
+    dragState.active = false;
+    dragState.pointerId = null;
+    dragState.sourceRow = null;
+    dragState.captureEl = null;
+    dragState.rows = [];
+    dragState.startIndex = -1;
+    dragState.targetIndex = -1;
+  }
+
+  function updateDragLayout() {
+    if (!dragState.active || !dragState.sourceRow) return;
+    const vp = $("gridViewport");
+    const rawDy = (dragState.lastClientY - dragState.startClientY) + (vp.scrollTop - dragState.startScrollTop);
+    const dy = Math.max(dragState.minDy, Math.min(dragState.maxDy, rawDy));
+    dragState.sourceRow.style.transform = "translate3d(0," + dy + "px,0)";
+
+    const src = dragState.rows[dragState.startIndex];
+    const draggedCenter = src.top + (src.height / 2) + dy;
+
+    let newTarget = dragState.startIndex;
+    for (let i = 0; i < dragState.rows.length; i++) {
+      if (i === dragState.startIndex) continue;
+      const r = dragState.rows[i];
+      if (i < dragState.startIndex && draggedCenter < r.mid) {
+        newTarget = Math.min(newTarget, i);
+      } else if (i > dragState.startIndex && draggedCenter > r.mid) {
+        newTarget = Math.max(newTarget, i);
+      }
+    }
+
+    if (newTarget !== dragState.targetIndex) {
+      dragState.targetIndex = newTarget;
+      if (navigator.vibrate) { try { navigator.vibrate(8); } catch (_) {} }
+      const numSpan = dragState.sourceRow.querySelector(".row-num");
+      if (numSpan) numSpan.textContent = String(newTarget + 1);
+    }
+
+    const shiftSize = src.height;
+    for (let i = 0; i < dragState.rows.length; i++) {
+      if (i === dragState.startIndex) continue;
+      const r = dragState.rows[i];
+      let offset = 0;
+      if (dragState.startIndex < dragState.targetIndex && i > dragState.startIndex && i <= dragState.targetIndex) {
+        offset = -shiftSize;
+      } else if (dragState.startIndex > dragState.targetIndex && i >= dragState.targetIndex && i < dragState.startIndex) {
+        offset = shiftSize;
+      }
+      r.el.style.transform = offset ? "translate3d(0," + offset + "px,0)" : "";
+    }
+  }
+
+  function stepAutoScroll() {
+    if (!dragState.active) { dragState.autoScrollRaf = null; return; }
+    const vp = $("gridViewport");
+    const rect = vp.getBoundingClientRect();
+    const head = $("gridHead");
+    const headH = head ? head.getBoundingClientRect().height : 48;
+    const topZone = rect.top + headH + 40;
+    const botZone = rect.bottom - 56;
+    let delta = 0;
+    if (dragState.lastClientY < topZone) {
+      delta = -Math.min(14, Math.max(3, Math.round((topZone - dragState.lastClientY) / 4)));
+    } else if (dragState.lastClientY > botZone) {
+      delta = Math.min(14, Math.max(3, Math.round((dragState.lastClientY - botZone) / 4)));
+    }
+    if (delta !== 0) {
+      const prev = vp.scrollTop;
+      vp.scrollTop += delta;
+      if (vp.scrollTop !== prev) updateDragLayout();
+    }
+    dragState.autoScrollRaf = requestAnimationFrame(stepAutoScroll);
+  }
+
+  function activateDrag() {
+    if (!dragState.pending || dragState.active) return;
+    if (state.tasks.length < 2) { cancelActiveDrag(); return; }
+    const vp = $("gridViewport");
+    const trList = Array.from($("gridBody").querySelectorAll("tr.task-row"));
+    if (trList.length < 2) { cancelActiveDrag(); return; }
+
+    dragState.pending = false;
+    dragState.active = true;
+    suppressClickUntil = Date.now() + 600;
+    dragState.startScrollTop = vp.scrollTop;
+
+    const firstRect = trList[0].getBoundingClientRect();
+    dragState.rows = trList.map(el => {
+      const r = el.getBoundingClientRect();
+      const top = r.top - firstRect.top;
+      return { el, top, height: r.height, mid: top + r.height / 2 };
+    });
+
+    const src = dragState.rows[dragState.startIndex];
+    const last = dragState.rows[dragState.rows.length - 1];
+    dragState.minDy = -src.top;
+    dragState.maxDy = (last.top + last.height - src.height) - src.top;
+    dragState.targetIndex = dragState.startIndex;
+
+    dragState.sourceRow.classList.remove("is-drag-pending");
+    dragState.sourceRow.classList.add("is-drag-source");
+    document.body.classList.add("is-reordering");
+    document.addEventListener("touchmove", blockTouchMoveDuringDrag, { passive: false });
+
+    if (dragState.captureEl && dragState.pointerId !== null) {
+      try { dragState.captureEl.setPointerCapture(dragState.pointerId); } catch (_) {}
+    }
+    if (navigator.vibrate) { try { navigator.vibrate(18); } catch (_) {} }
+    updateDragLayout();
+    if (!dragState.autoScrollRaf) dragState.autoScrollRaf = requestAnimationFrame(stepAutoScroll);
+  }
+
+  function onRowPointerDown(e, idx, tr, requireLongPress) {
+    if (state.tasks.length < 2) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (dragState.active || dragState.pending) cancelActiveDrag();
+
+    dragState.pending = true;
+    dragState.active = false;
+    dragState.pointerId = e.pointerId;
+    dragState.pointerType = e.pointerType || "touch";
+    dragState.startIndex = idx;
+    dragState.targetIndex = idx;
+    dragState.startClientX = e.clientX;
+    dragState.startClientY = e.clientY;
+    dragState.lastClientY = e.clientY;
+    dragState.sourceRow = tr;
+    dragState.captureEl = e.currentTarget;
+
+    document.addEventListener("pointermove", onDragPointerMove, { passive: false });
+    document.addEventListener("pointerup", onDragPointerUp);
+    document.addEventListener("pointercancel", onDragPointerCancel);
+
+    if (requireLongPress) {
+      tr.classList.add("is-drag-pending");
+      dragState.holdTimer = setTimeout(() => {
+        dragState.holdTimer = null;
+        activateDrag();
+      }, 280);
+    } else if (e.pointerType === "touch" || e.pointerType === "pen") {
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  }
+
+  function onDragPointerMove(e) {
+    if (e.pointerId !== dragState.pointerId) return;
+    dragState.lastClientY = e.clientY;
+
+    if (dragState.pending) {
+      const dx = Math.abs(e.clientX - dragState.startClientX);
+      const dy = Math.abs(e.clientY - dragState.startClientY);
+      const fromHandle = dragState.captureEl && dragState.captureEl.classList.contains("col-num");
+      if (fromHandle) {
+        if (dy >= 5 || dx >= 5) {
+          if (e.cancelable) e.preventDefault();
+          activateDrag();
+        }
+      } else if (dx > 8 || dy > 8) {
+        cancelActiveDrag();
+        return;
+      }
+    }
+
+    if (dragState.active) {
+      if (e.cancelable) e.preventDefault();
+      updateDragLayout();
+    }
+  }
+
+  function onDragPointerUp(e) {
+    if (e.pointerId !== dragState.pointerId) return;
+    const shouldCommit = dragState.active && dragState.startIndex !== -1 && dragState.targetIndex !== -1 && dragState.startIndex !== dragState.targetIndex;
+    const fromIdx = dragState.startIndex;
+    const toIdx = dragState.targetIndex;
+    cancelActiveDrag();
+
+    if (shouldCommit) {
+      const vp = $("gridViewport");
+      const sl = vp.scrollLeft;
+      const st = vp.scrollTop;
+      const [moved] = state.tasks.splice(fromIdx, 1);
+      state.tasks.splice(toIdx, 0, moved);
+      saveState();
+      renderGrid();
+      vp.scrollLeft = sl;
+      vp.scrollTop = st;
+      showToast('Moved "' + moved.name + '" to #' + (toIdx + 1));
+    }
+  }
+
+  function onDragPointerCancel(e) {
+    if (e.pointerId !== dragState.pointerId) return;
+    cancelActiveDrag();
+  }
+
+  function cycleCell(taskId, dk, btn, scheduled) {
+    if (!state.records[dk]) state.records[dk] = {};
+    const cur = state.records[dk][taskId] || "";
+    const next = cur === "" ? "done" : (cur === "done" ? "miss" : "");
+
+    if (next) state.records[dk][taskId] = next;
+    else {
+      delete state.records[dk][taskId];
+      if (!Object.keys(state.records[dk]).length) delete state.records[dk];
+    }
+
+    btn.classList.remove("is-done", "is-miss", "is-offday");
+    if (next === "done") {
+      btn.classList.add("is-done");
+      btn.innerHTML = svgCheck();
+    } else if (next === "miss") {
+      btn.classList.add("is-miss");
+      btn.innerHTML = svgCross();
+    } else {
+      btn.innerHTML = "";
+      if (!scheduled) btn.classList.add("is-offday");
+    }
+
+    if (navigator.vibrate) { try { navigator.vibrate(10); } catch (_) {} }
+    saveState();
+    updateTrophyBadge();
+  }
+
+  function scrollToDay(dayNum, smooth) {
+    const vp = $("gridViewport");
+    const th = $("gridHead").querySelector('th[data-day="' + dayNum + '"]');
+    if (!vp || !th) return;
+    const stickyW = getStickyWidth();
+    const visibleW = Math.max(44, vp.clientWidth - stickyW);
+    const targetLeft = Math.max(0, th.offsetLeft - stickyW - Math.round((visibleW - th.offsetWidth) / 2));
+    vp.scrollTo({ left: targetLeft, behavior: smooth ? "smooth" : "auto" });
+  }
+
+  function scrollToToday(smooth) {
+    if (viewYear !== today.y || viewMonth !== today.m) {
+      viewYear = today.y;
+      viewMonth = today.m;
+      renderGrid();
+    }
+    requestAnimationFrame(() => {
+      scrollToDay(today.d, smooth);
+      requestAnimationFrame(updateTodayPill);
+    });
+  }
+
+  function updateTodayPill() {
+    const pill = $("btnTodayPill");
+    const base = "Today · " + DOW_LONG[today.dow] + ", " + MONTHS_SHORT[today.m] + " " + today.d;
+    if (viewYear !== today.y || viewMonth !== today.m) {
+      const ahead = (today.y > viewYear || (today.y === viewYear && today.m > viewMonth));
+      pill.textContent = ahead ? base + " →" : "← " + base;
+      return;
+    }
+    const vp = $("gridViewport");
+    const th = $("gridHead").querySelector('th[data-day="' + today.d + '"]');
+    if (!vp || !th) { pill.textContent = base; return; }
+    const stickyW = getStickyWidth();
+    const leftEdge = vp.scrollLeft + stickyW;
+    const rightEdge = vp.scrollLeft + vp.clientWidth;
+    if (th.offsetLeft + th.offsetWidth < leftEdge + 4) {
+      pill.textContent = "← " + base;
+    } else if (th.offsetLeft > rightEdge - 4) {
+      pill.textContent = base + " →";
+    } else {
+      pill.textContent = base;
+    }
+  }
+
+  $("gridViewport").addEventListener("scroll", () => {
+    if (dragState.pending) cancelActiveDrag();
+    if (scrollRafPending) return;
+    scrollRafPending = true;
+    requestAnimationFrame(() => {
+      scrollRafPending = false;
+      updateTodayPill();
+    });
+  }, { passive: true });
+
+  /* ---------- Calendar Popover (Small, Task-Free) ---------- */
+  function openCalPopover() {
+    calYear = viewYear;
+    calMonth = viewMonth;
+    renderMiniCal();
+    $("calPopover").classList.remove("is-hidden");
+  }
+
+  function closeCalPopover() {
+    $("calPopover").classList.add("is-hidden");
+  }
+
+  function renderMiniCal() {
+    $("calTitle").textContent = MONTHS[calMonth] + " " + calYear;
+    const grid = $("calGrid");
+    grid.innerHTML = "";
+    const firstDow = new Date(calYear, calMonth, 1).getDay();
+    const total = daysInMonth(calYear, calMonth);
+    const prevTotal = daysInMonth(calYear, calMonth - 1);
+
+    for (let i = 0; i < firstDow; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mini-cal-day is-muted";
+      btn.textContent = String(prevTotal - firstDow + i + 1);
+      btn.disabled = true;
+      grid.appendChild(btn);
+    }
+    for (let d = 1; d <= total; d++) {
+      const dow = new Date(calYear, calMonth, d).getDay();
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mini-cal-day";
+      if (dow === 0) btn.classList.add("is-sun");
+      if (calYear === today.y && calMonth === today.m && d === today.d) btn.classList.add("is-today");
+      btn.textContent = String(d);
+      btn.addEventListener("click", () => {
+        viewYear = calYear;
+        viewMonth = calMonth;
+        closeCalPopover();
+        renderGrid();
+        requestAnimationFrame(() => scrollToDay(d, true));
+      });
+      grid.appendChild(btn);
+    }
+  }
+
+  /* ---------- Add / Edit Task Modal ---------- */
+  function buildSoundGrid() {
+    const sg = $("soundGrid");
+    sg.innerHTML = "";
+    SOUNDS.forEach(s => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sound-btn" + (s.id === draftSound ? " is-active" : "");
+      btn.dataset.sound = s.id;
+      btn.innerHTML = '<span>' + s.name + '</span><span class="eq-bars"><span></span><span></span><span></span></span>';
+      btn.addEventListener("click", () => {
+        draftSound = s.id;
+        sg.querySelectorAll(".sound-btn").forEach(b => b.classList.toggle("is-active", b.dataset.sound === draftSound));
+        playReminderSound(draftSound, Number($("remVolume").value) || 80, "1");
+      });
+      sg.appendChild(btn);
+    });
+  }
+
+  function buildColorSwatches() {
+    const row = $("taskColorRow");
+    row.innerHTML = "";
+    TASK_COLORS.forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch" + (c.toLowerCase() === draftColor.toLowerCase() ? " is-selected" : "");
+      b.style.background = c;
+      b.addEventListener("click", () => {
+        draftColor = c;
+        updateColorSelectionUI();
+      });
+      row.appendChild(b);
+    });
+    const wrap = document.createElement("div");
+    wrap.className = "color-picker-wrap";
+    wrap.style.background = draftColor;
+    const inp = document.createElement("input");
+    inp.type = "color";
+    inp.value = draftColor;
+    inp.id = "taskCustomColor";
+    inp.addEventListener("input", () => {
+      draftColor = inp.value;
+      wrap.style.background = draftColor;
+      row.querySelectorAll(".swatch").forEach(s => s.classList.remove("is-selected"));
+    });
+    wrap.appendChild(inp);
+    row.appendChild(wrap);
+  }
+
+  function updateColorSelectionUI() {
+    const row = $("taskColorRow");
+    row.querySelectorAll(".swatch").forEach((s, i) => {
+      s.classList.toggle("is-selected", TASK_COLORS[i].toLowerCase() === draftColor.toLowerCase());
+    });
+    const wrap = row.querySelector(".color-picker-wrap");
+    if (wrap) wrap.style.background = draftColor;
+    const inp = $("taskCustomColor");
+    if (inp) inp.value = draftColor;
+  }
+
+  function updateScheduleUI() {
+    $("schedulePresetRow").querySelectorAll(".pill").forEach(p => {
+      p.classList.toggle("is-active", p.dataset.sched === draftSchedule);
+    });
+    $("customDaysRow").classList.toggle("is-hidden", draftSchedule !== "custom");
+    $("customDaysRow").querySelectorAll(".day-chip").forEach(c => {
+      c.classList.toggle("is-active", draftCustomDays.includes(Number(c.dataset.dow)));
+    });
+  }
+
+  function updateRepeatUI() {
+    $("remRepeatRow").querySelectorAll(".pill").forEach(p => {
+      p.classList.toggle("is-active", p.dataset.repeat === draftRepeat);
+    });
+  }
+
+  function resetDeleteBtn() {
+    clearTimeout(deleteConfirmTimer);
+    deleteConfirmTimer = null;
+    const dBtn = $("btnDeleteTask");
+    dBtn.classList.remove("is-confirm");
+    dBtn.textContent = "Delete";
+  }
+
+  function openTaskModal(taskId, prefillName) {
+    stopAllAudio();
+    resetDeleteBtn();
+    editingTaskId = taskId || null;
+
+    if (editingTaskId) {
+      const idx = state.tasks.findIndex(t => t.id === editingTaskId);
+      const t = state.tasks[idx];
+      if (!t) return;
+      $("taskModalTitle").textContent = "Edit Task";
+      $("btnSaveTask").textContent = "Save Changes";
+      $("btnDeleteTask").classList.remove("is-hidden");
+      $("reorderRow").classList.remove("is-hidden");
+      $("btnMoveUp").disabled = idx <= 0;
+      $("btnMoveDown").disabled = idx >= state.tasks.length - 1;
+
+      $("taskNameInput").value = t.name;
+      draftColor = t.color;
+      draftSchedule = t.schedule;
+      draftCustomDays = Array.isArray(t.customDays) ? [...t.customDays] : [0,1,2,3,4,5,6];
+      const r = sanitizeReminder(t.reminder);
+      $("remEnabled").checked = r.enabled;
+      $("remTime").value = r.time;
+      $("remVolume").value = String(r.volume);
+      $("remVolLabel").textContent = r.volume + "%";
+      draftSound = r.sound;
+      draftRepeat = r.repeat;
+    } else {
+      $("taskModalTitle").textContent = "Add Task";
+      $("btnSaveTask").textContent = "Add Task";
+      $("btnDeleteTask").classList.add("is-hidden");
+      $("reorderRow").classList.add("is-hidden");
+
+      $("taskNameInput").value = prefillName || "";
+      draftColor = TASK_COLORS[state.tasks.length % TASK_COLORS.length];
+      draftSchedule = "daily";
+      draftCustomDays = [0,1,2,3,4,5,6];
+      $("remEnabled").checked = false;
+      $("remTime").value = "09:00";
+      $("remVolume").value = "80";
+      $("remVolLabel").textContent = "80%";
+      draftSound = "soft-chime";
+      draftRepeat = "1";
+    }
+
+    $("remDetails").classList.toggle("is-hidden", !$("remEnabled").checked);
+    buildColorSwatches();
+    updateScheduleUI();
+    buildSoundGrid();
+    updateRepeatUI();
+    $("taskModal").classList.remove("is-hidden");
+    setTimeout(() => { if (!editingTaskId && !prefillName) $("taskNameInput").focus(); }, 60);
+  }
+
+  function closeTaskModal() {
+    stopAllAudio();
+    resetDeleteBtn();
+    $("taskModal").classList.add("is-hidden");
+  }
+
+  function saveTaskFromModal() {
+    const name = $("taskNameInput").value.trim().slice(0, 60);
+    if (!name) { showToast("Please enter a task name"); $("taskNameInput").focus(); return; }
+    let customDays = draftCustomDays;
+    if (draftSchedule === "daily") customDays = [0,1,2,3,4,5,6];
+    else if (draftSchedule === "weekdays") customDays = [1,2,3,4,5];
+    else if (draftSchedule === "weekends") customDays = [0,6];
+    else if (!customDays.length) customDays = [0,1,2,3,4,5,6];
+
+    const reminder = sanitizeReminder({
+      enabled: $("remEnabled").checked,
+      time: $("remTime").value || "09:00",
+      sound: draftSound,
+      volume: Number($("remVolume").value) || 80,
+      repeat: draftRepeat
+    });
+
+    if (editingTaskId) {
+      const idx = state.tasks.findIndex(t => t.id === editingTaskId);
+      if (idx !== -1) {
+        state.tasks[idx] = {
+          ...state.tasks[idx],
+          name,
+          color: sanitizeHex(draftColor, TASK_COLORS[idx % TASK_COLORS.length]),
+          schedule: draftSchedule,
+          customDays,
+          reminder
+        };
+      }
+      showToast("Task updated");
+    } else {
+      state.tasks.push({
+        id: uid(),
+        name,
+        color: sanitizeHex(draftColor, TASK_COLORS[0]),
+        schedule: draftSchedule,
+        customDays,
+        reminder
+      });
+      $("quickInput").value = "";
+      showToast("Task added");
+    }
+    saveState();
+    closeTaskModal();
+    renderGrid();
+  }
+
+  /* ---------- Reminder Alert Engine ---------- */
+  function showAlertBanner(task, isTest) {
+    activeAlertTaskId = isTest ? null : task.id;
+    $("alertTitle").textContent = "⏰ " + task.name;
+    $("alertSub").textContent = isTest ? "Test alert — sound & controls working!" : "Scheduled for " + (task.reminder.time || "now");
+    $("alertBanner").classList.remove("is-hidden");
+    playReminderSound(task.reminder.sound, task.reminder.volume, task.reminder.repeat);
+    if (typeof Notification !== "undefined" && Notification.permission === "granted" && !isTest) {
+      try { new Notification("DayGrid Reminder", { body: task.name }); } catch (_) {}
+    }
+  }
+
+  function dismissAlertBanner() {
+    stopAllAudio();
+    $("alertBanner").classList.add("is-hidden");
+    activeAlertTaskId = null;
+  }
+
+  function checkReminders() {
+    const now = new Date();
+    const curMin = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+    const dk = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+    const dow = now.getDay();
+
+    state.tasks.forEach(task => {
+      if (!task.reminder || !task.reminder.enabled) return;
+      if (!isScheduledOn(task, dow)) return;
+      if (state.records[dk] && state.records[dk][task.id] === "done") return;
+
+      const snz = snoozedReminders[task.id];
+      if (snz && now.getTime() >= snz) {
+        delete snoozedReminders[task.id];
+        showAlertBanner(task, false);
+        return;
+      }
+
+      const fireKey = dk + "|" + curMin + "|" + task.id;
+      if (task.reminder.time === curMin && !firedMinutes.has(fireKey)) {
+        firedMinutes.add(fireKey);
+        showAlertBanner(task, false);
+      }
+    });
+
+    if (firedMinutes.size > 120) firedMinutes.clear();
+  }
+
+  setInterval(checkReminders, 15000);
+
+  /* ---------- Achievements & Stats ---------- */
+  function computeStats() {
+    let totalDone = 0, totalMiss = 0, monthDone = 0, monthMiss = 0;
+    const prefix = viewYear + "-" + pad2(viewMonth + 1) + "-";
+    const dayCounts = {};
+
+    for (const dk of Object.keys(state.records)) {
+      const obj = state.records[dk];
+      let doneInDay = 0;
+      for (const tid of Object.keys(obj)) {
+        if (obj[tid] === "done") {
+          totalDone++;
+          doneInDay++;
+          if (dk.startsWith(prefix)) monthDone++;
+        } else if (obj[tid] === "miss") {
+          totalMiss++;
+          if (dk.startsWith(prefix)) monthMiss++;
+        }
+      }
+      if (doneInDay > 0) dayCounts[dk] = doneInDay;
+    }
+
+    const sortedDays = Object.keys(dayCounts).sort();
+    let bestStreak = 0, curStreak = 0, prevMs = null;
+    sortedDays.forEach(dk => {
+      const p = dk.split("-").map(Number);
+      const ms = Date.UTC(p[0], p[1] - 1, p[2]);
+      if (prevMs !== null && ms - prevMs === 86400000) curStreak++;
+      else curStreak = 1;
+      if (curStreak > bestStreak) bestStreak = curStreak;
+      prevMs = ms;
+    });
+
+    const hasPerfectDay = Object.keys(dayCounts).some(dk => {
+      const p = dk.split("-").map(Number);
+      const dow = new Date(p[0], p[1] - 1, p[2]).getDay();
+      const req = state.tasks.filter(t => isScheduledOn(t, dow));
+      return req.length > 0 && req.every(t => state.records[dk] && state.records[dk][t.id] === "done");
+    });
+
+    const hasReminder = state.tasks.some(t => t.reminder && t.reminder.enabled);
+    return { totalDone, totalMiss, monthDone, monthMiss, bestStreak, hasPerfectDay, hasReminder };
+  }
+
+  function getAchievements() {
+    const st = computeStats();
+    return [
+      { icon: "🌱", title: "Planner Ready",  desc: "Add 5 or more habits to DayGrid",        ok: state.tasks.length >= 5 },
+      { icon: "✅", title: "First Check",    desc: "Complete your first habit box",          ok: st.totalDone >= 1 },
+      { icon: "🔥", title: "3-Day Momentum", desc: "Keep a 3-day completion streak",         ok: st.bestStreak >= 3 },
+      { icon: "⚡", title: "Week Warrior",   desc: "Reach a 7-day streak",                   ok: st.bestStreak >= 7 },
+      { icon: "🌟", title: "Perfect Day",    desc: "Complete all scheduled habits in a day", ok: st.hasPerfectDay },
+      { icon: "🔔", title: "Alert Ready",    desc: "Enable a reminder on any task",          ok: st.hasReminder },
+      { icon: "💎", title: "25 Checkmarks",  desc: "Mark 25 habits as Done",                 ok: st.totalDone >= 25 },
+      { icon: "🏆", title: "Century Club",   desc: "Mark 100 habits as Done",                ok: st.totalDone >= 100 }
+    ];
+  }
+
+  function updateTrophyBadge() {
+    const list = getAchievements();
+    $("trophyBadge").textContent = list.filter(a => a.ok).length + "/" + list.length;
+  }
+
+  function openStatsModal() {
+    const st = computeStats();
+    $("statsTitle").textContent = MONTHS[viewMonth] + " " + viewYear + " Stats";
+    const totalMarks = st.monthDone + st.monthMiss;
+    const rate = totalMarks ? Math.round((st.monthDone / totalMarks) * 100) : 0;
+    const prefix = viewYear + "-" + pad2(viewMonth + 1) + "-";
+    const mDays = daysInMonth(viewYear, viewMonth);
+
+    let html = '<div class="stat-cards">' +
+      '<div class="stat-box"><div class="stat-num" style="color:var(--done)">' + st.monthDone + '</div><div class="stat-lbl">Done this month</div></div>' +
+      '<div class="stat-box"><div class="stat-num" style="color:var(--miss)">' + st.monthMiss + '</div><div class="stat-lbl">Missed this month</div></div>' +
+      '<div class="stat-box"><div class="stat-num">' + rate + '%</div><div class="stat-lbl">Success rate</div></div>' +
+      '<div class="stat-box"><div class="stat-num">' + st.bestStreak + 'd</div><div class="stat-lbl">Best streak</div></div>' +
+      '</div>';
+
+    if (state.tasks.length) {
+      html += '<div class="field-label" style="margin-top:4px;">Task Breakdown</div>';
+      state.tasks.forEach(t => {
+        let dCnt = 0, schedCnt = 0;
+        for (let d = 1; d <= mDays; d++) {
+          const dow = new Date(viewYear, viewMonth, d).getDay();
+          if (isScheduledOn(t, dow)) schedCnt++;
+          const dk = prefix + pad2(d);
+          if (state.records[dk] && state.records[dk][t.id] === "done") dCnt++;
+        }
+        const pct = schedCnt ? Math.min(100, Math.round((dCnt / schedCnt) * 100)) : 0;
+        html += '<div class="progress-item">' +
+          '<div class="progress-head"><span style="color:' + t.color + '">' + escHtml(t.name) + '</span><span>' + dCnt + '/' + schedCnt + ' (' + pct + '%)</span></div>' +
+          '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;background:' + t.color + '"></div></div>' +
+          '</div>';
+      });
+    }
+    $("statsBody").innerHTML = html;
+    $("statsModal").classList.remove("is-hidden");
+  }
+
+  function openAchModal() {
+    const list = getAchievements();
+    $("achBody").innerHTML = list.map(a =>
+      '<div class="ach-item ' + (a.ok ? "is-unlocked" : "is-locked") + '">' +
+      '<div class="ach-icon">' + a.icon + '</div>' +
+      '<div><div style="font-size:14px;font-weight:700;">' + a.title + (a.ok ? ' ✓' : '') + '</div>' +
+      '<div style="font-size:12px;color:var(--text-muted);">' + a.desc + '</div></div></div>'
+    ).join("");
+    $("achModal").classList.remove("is-hidden");
+  }
+
+  function openThemeModal() {
+    $("themeModeRow").querySelectorAll(".pill").forEach(p => {
+      p.classList.toggle("is-active", p.dataset.themeMode === state.themeMode);
+    });
+    const pg = $("paletteGrid");
+    pg.innerHTML = "";
+    PALETTES.forEach(p => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "palette-card" + (state.paletteId === p.id ? " is-active" : "");
+      b.innerHTML = '<span class="palette-dot" style="background:' + p.hex + '"></span><span>' + p.name + '</span>';
+      b.addEventListener("click", () => {
+        state.paletteId = p.id;
+        state.customAccent = p.hex;
+        $("customAccentInput").value = p.hex;
+        $("customAccentLabel").textContent = p.hex.toUpperCase();
+        saveState();
+        applyTheme();
+        renderGrid();
+        openThemeModal();
+      });
+      pg.appendChild(b);
+    });
+    $("customAccentInput").value = state.customAccent;
+    $("customAccentLabel").textContent = state.customAccent.toUpperCase();
+    $("themeModal").classList.remove("is-hidden");
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+  function escXml(s) {
+    return String(s)
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+      .replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;" }[m]));
+  }
+
+  /* ---------- Pure-JS Real Excel (.xlsx) Export & Import ---------- */
+  const textEncoder = new TextEncoder();
+  const textDecoder = new TextDecoder("utf-8");
+
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function createZipStore(files) {
+    const parts = [];
+    const central = [];
+    let offset = 0;
+    for (const f of files) {
+      const nameB = textEncoder.encode(f.name);
+      const dataB = typeof f.data === "string" ? textEncoder.encode(f.data) : f.data;
+      const crc = crc32(dataB);
+
+      const lh = new ArrayBuffer(30);
+      const lv = new DataView(lh);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, dataB.length, true);
+      lv.setUint32(22, dataB.length, true);
+      lv.setUint16(26, nameB.length, true);
+      lv.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh), nameB, dataB);
+
+      const ch = new ArrayBuffer(46);
+      const cv = new DataView(ch);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, dataB.length, true);
+      cv.setUint32(24, dataB.length, true);
+      cv.setUint16(28, nameB.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch), nameB);
+
+      offset += 30 + nameB.length + dataB.length;
+    }
+    const cdSize = central.reduce((s, a) => s + a.length, 0);
+    const eocd = new ArrayBuffer(22);
+    const ev = new DataView(eocd);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+    return new Blob([...parts, ...central, new Uint8Array(eocd)], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    });
+  }
+
+  function colLetter(n) {
+    let s = "";
+    while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; }
+    return s;
+  }
+
+  function cellInline(r, c, text, styleIdx) {
+    return '<c r="' + colLetter(c) + r + '" t="inlineStr" s="' + (styleIdx || 0) + '"><is><t xml:space="preserve">' + escXml(text) + '</t></is></c>';
+  }
+
+  function exportExcel() {
+    const mDays = daysInMonth(viewYear, viewMonth);
+    const rows = [];
+    rows.push('<row r="1">' + cellInline(1, 0, "DayGrid — " + MONTHS[viewMonth] + " " + viewYear, 1) + '</row>');
+    let hCells = cellInline(2, 0, "#", 1) + cellInline(2, 1, "Task", 1) + cellInline(2, 2, "Schedule", 1);
+    for (let d = 1; d <= mDays; d++) {
+      const dow = new Date(viewYear, viewMonth, d).getDay();
+      hCells += cellInline(2, 2 + d, d + " " + DOW_SHORT[dow], dow === 0 ? 4 : 1);
+    }
+    rows.push('<row r="2">' + hCells + '</row>');
+
+    state.tasks.forEach((t, i) => {
+      const rIdx = 3 + i;
+      let rc = cellInline(rIdx, 0, String(i + 1), 0) +
+               cellInline(rIdx, 1, t.name, 0) +
+               cellInline(rIdx, 2, scheduleSubLabel(t) || "Daily", 0);
+      for (let d = 1; d <= mDays; d++) {
+        const dk = dateKey(viewYear, viewMonth, d);
+        const val = (state.records[dk] && state.records[dk][t.id]) || "";
+        const lbl = val === "done" ? "DONE" : (val === "miss" ? "MISS" : "");
+        rc += cellInline(rIdx, 2 + d, lbl, val === "done" ? 2 : (val === "miss" ? 3 : 0));
+      }
+      rows.push('<row r="' + rIdx + '">' + rc + '</row>');
+    });
+
+    const sheet1 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<cols><col min="1" max="1" width="5" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="' + (3 + mDays) + '" width="8" customWidth="1"/></cols>' +
+      '<sheetData>' + rows.join("") + '</sheetData></worksheet>';
+
+    const jsonStr = JSON.stringify({ ...state, exportYear: viewYear, exportMonth: viewMonth });
+    const chunks = [];
+    for (let i = 0; i < jsonStr.length; i += 20000) chunks.push(jsonStr.slice(i, i + 20000));
+    const bRows = ['<row r="1">' + cellInline(1, 0, "DAYGRID_BACKUP_V5", 1) + '</row>'];
+    chunks.forEach((ch, idx) => {
+      bRows.push('<row r="' + (idx + 2) + '">' + cellInline(idx + 2, 0, ch, 0) + '</row>');
+    });
+    const sheet2 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + bRows.join("") + '</sheetData></worksheet>';
+
+    const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<fonts count="3">' +
+        '<font><sz val="11"/><name val="Calibri"/></font>' +
+        '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
+        '<font><b/><sz val="11"/><color rgb="FFDC2626"/><name val="Calibri"/></font>' +
+      '</fonts>' +
+      '<fills count="6">' +
+        '<fill><patternFill patternType="none"/></fill>' +
+        '<fill><patternFill patternType="gray125"/></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FF10B981"/></patternFill></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFEF4444"/></patternFill></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/></patternFill></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill>' +
+      '</fills>' +
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="5">' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+        '<xf numFmtId="0" fontId="2" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+      '</cellXfs></styleSheet>';
+
+    const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '</Types>';
+
+    const rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '</Relationships>';
+
+    const wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheets>' +
+      '<sheet name="DayGrid" sheetId="1" r:id="rId1"/>' +
+      '<sheet name="DayGrid_Backup" sheetId="2" r:id="rId2"/>' +
+      '</sheets></workbook>';
+
+    const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>' +
+      '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '</Relationships>';
+
+    const blob = createZipStore([
+      { name: "[Content_Types].xml", data: contentTypes },
+      { name: "_rels/.rels", data: rootRels },
+      { name: "xl/workbook.xml", data: wb },
+      { name: "xl/_rels/workbook.xml.rels", data: wbRels },
+      { name: "xl/styles.xml", data: styles },
+      { name: "xl/worksheets/sheet1.xml", data: sheet1 },
+      { name: "xl/worksheets/sheet2.xml", data: sheet2 }
+    ]);
+    triggerDownload(blob, "DayGrid-" + MONTHS[viewMonth] + "-" + viewYear + ".xlsx");
+    showToast("Excel sheet exported");
+  }
+
+  async function unzipFiles(arrayBuffer) {
+    const dv = new DataView(arrayBuffer);
+    const bytes = new Uint8Array(arrayBuffer);
+    let eocdPos = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+    }
+    if (eocdPos < 0) throw new Error("Not a valid .xlsx archive");
+    const count = dv.getUint16(eocdPos + 10, true);
+    let cdOff = dv.getUint32(eocdPos + 16, true);
+    const out = {};
+
+    for (let i = 0; i < count; i++) {
+      if (dv.getUint32(cdOff, true) !== 0x02014b50) break;
+      const method = dv.getUint16(cdOff + 10, true);
+      const compSize = dv.getUint32(cdOff + 20, true);
+      const nameLen = dv.getUint16(cdOff + 28, true);
+      const extraLen = dv.getUint16(cdOff + 30, true);
+      const commentLen = dv.getUint16(cdOff + 32, true);
+      const localOff = dv.getUint32(cdOff + 42, true);
+      const name = textDecoder.decode(bytes.subarray(cdOff + 46, cdOff + 46 + nameLen));
+      cdOff += 46 + nameLen + extraLen + commentLen;
+
+      const lNameLen = dv.getUint16(localOff + 26, true);
+      const lExtraLen = dv.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      const rawSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+      if (method === 0) {
+        out[name] = textDecoder.decode(rawSlice);
+      } else if (method === 8 && typeof DecompressionStream !== "undefined") {
+        const ds = new DecompressionStream("deflate-raw");
+        const stream = new Blob([rawSlice]).stream().pipeThrough(ds);
+        const buf = await new Response(stream).arrayBuffer();
+        out[name] = textDecoder.decode(new Uint8Array(buf));
+      }
+    }
+    return out;
+  }
+
+  function extractXmlStrings(xml, shared) {
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    return Array.from(doc.getElementsByTagName("row")).map(row => {
+      const map = {};
+      Array.from(row.getElementsByTagName("c")).forEach(c => {
+        const ref = c.getAttribute("r") || "";
+        const colLetters = ref.replace(/\d+/g, "");
+        const t = c.getAttribute("t") || "";
+        let val = "";
+        if (t === "inlineStr") {
+          const tn = c.getElementsByTagName("t")[0];
+          val = tn ? tn.textContent : "";
+        } else if (t === "s") {
+          const vn = c.getElementsByTagName("v")[0];
+          const idx = vn ? parseInt(vn.textContent, 10) : -1;
+          val = (shared && shared[idx]) || "";
+        } else {
+          const vn = c.getElementsByTagName("v")[0];
+          val = vn ? vn.textContent : "";
+        }
+        map[colLetters] = val;
+      });
+      return map;
+    });
+  }
+
+  async function importExcel(file) {
+    const buf = await file.arrayBuffer();
+    const entries = await unzipFiles(buf);
+    let shared = [];
+    if (entries["xl/sharedStrings.xml"]) {
+      const doc = new DOMParser().parseFromString(entries["xl/sharedStrings.xml"], "application/xml");
+      shared = Array.from(doc.getElementsByTagName("si")).map(si =>
+        Array.from(si.getElementsByTagName("t")).map(t => t.textContent).join("")
+      );
+    }
+
+    for (const key of Object.keys(entries)) {
+      if (key.startsWith("xl/worksheets/sheet") && key.endsWith(".xml")) {
+        const rows = extractXmlStrings(entries[key], shared);
+        if (rows.length >= 2 && rows[0]["A"] === "DAYGRID_BACKUP_V5") {
+          const jsonStr = rows.slice(1).map(r => r["A"] || "").join("");
+          state = sanitizeState(JSON.parse(jsonStr));
+          saveState();
+          applyTheme();
+          renderGrid();
+          showToast("Excel backup restored");
+          return;
+        }
+      }
+    }
+
+    const s1 = entries["xl/worksheets/sheet1.xml"];
+    if (!s1) throw new Error("No worksheet found");
+    const rows = extractXmlStrings(s1, shared);
+    if (rows.length < 3) throw new Error("Sheet has no task rows");
+
+    let y = viewYear, m = viewMonth;
+    const tm = (rows[0]["A"] || "").match(/([A-Za-z]+)\s+(\d{4})/);
+    if (tm) {
+      const mi = MONTHS.findIndex(x => x.toLowerCase() === tm[1].toLowerCase());
+      if (mi >= 0) { m = mi; y = parseInt(tm[2], 10); }
+    }
+
+    const newTasks = [];
+    const newRecords = { ...state.records };
+    for (let r = 2; r < rows.length; r++) {
+      const row = rows[r];
+      const name = (row["B"] || "").trim();
+      if (!name) continue;
+      const schedRaw = (row["C"] || "").toLowerCase();
+      const sched = schedRaw.includes("mon") ? "weekdays" : (schedRaw.includes("week") ? "weekends" : "daily");
+      const id = uid();
+      newTasks.push({
+        id,
+        name: name.slice(0, 60),
+        color: TASK_COLORS[newTasks.length % TASK_COLORS.length],
+        schedule: sched,
+        customDays: sched === "weekdays" ? [1,2,3,4,5] : (sched === "weekends" ? [0,6] : [0,1,2,3,4,5,6]),
+        reminder: defaultReminder()
+      });
+      const total = daysInMonth(y, m);
+      for (let d = 1; d <= total; d++) {
+        const cv = (row[colLetter(2 + d)] || "").trim().toUpperCase();
+        if (cv === "DONE" || cv === "✓" || cv === "1" || cv === "Y" || cv === "YES") {
+          const dk = dateKey(y, m, d);
+          if (!newRecords[dk]) newRecords[dk] = {};
+          newRecords[dk][id] = "done";
+        } else if (cv === "MISS" || cv === "X" || cv === "✗" || cv === "0" || cv === "NO") {
+          const dk = dateKey(y, m, d);
+          if (!newRecords[dk]) newRecords[dk] = {};
+          newRecords[dk][id] = "miss";
+        }
+      }
+    }
+    if (!newTasks.length) throw new Error("No valid tasks found in Excel");
+    state.tasks = newTasks;
+    state.records = newRecords;
+    viewYear = y; viewMonth = m;
+    saveState();
+    renderGrid();
+    showToast("Imported " + newTasks.length + " tasks from Excel");
+  }
+
+  /* ---------- Pure-JS Real Binary PDF (.pdf) Export & Import ---------- */
+  function pdfEsc(s) {
+    return String(s).replace(/[^\x20-\x7E]/g, "?").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  }
+
+  function exportPdf() {
+    const mDays = daysInMonth(viewYear, viewMonth);
+    const cmds = [];
+    cmds.push("0.07 0.09 0.12 rg 0 0 842 595 re f");
+    cmds.push("0.06 0.62 0.42 rg 24 532 794 40 re f");
+    cmds.push("BT /F2 18 Tf 1 1 1 rg 38 546 Td (" + pdfEsc("DayGrid  -  " + MONTHS[viewMonth] + " " + viewYear) + ") Tj ET");
+
+    const xTask = 24, taskW = 148, xStart = 176;
+    const cellW = Math.floor((818 - xStart) / mDays);
+    const rowH = Math.min(26, Math.max(16, Math.floor(420 / Math.max(1, state.tasks.length + 1))));
+    let y = 502;
+
+    cmds.push("0.14 0.17 0.22 rg " + xTask + " " + (y - rowH) + " " + (taskW + 4 + mDays * cellW) + " " + rowH + " re f");
+    cmds.push("BT /F2 9 Tf 0.85 0.89 0.94 rg " + (xTask + 6) + " " + (y - rowH + 6) + " Td (To Do List) Tj ET");
+    for (let d = 1; d <= mDays; d++) {
+      const dow = new Date(viewYear, viewMonth, d).getDay();
+      const cx = xStart + (d - 1) * cellW;
+      if (dow === 0) cmds.push("0.35 0.12 0.14 rg " + cx + " " + (y - rowH) + " " + cellW + " " + rowH + " re f");
+      cmds.push("BT /F2 7 Tf " + (dow === 0 ? "0.97 0.45 0.45" : "0.90 0.92 0.96") + " rg " + (cx + 4) + " " + (y - rowH + 6) + " Td (" + d + ") Tj ET");
+    }
+    y -= rowH;
+
+    state.tasks.forEach((t, i) => {
+      if (y - rowH < 56) return;
+      if (i % 2 === 1) cmds.push("0.11 0.13 0.17 rg " + xTask + " " + (y - rowH) + " " + (taskW + 4 + mDays * cellW) + " " + rowH + " re f");
+      cmds.push("BT /F1 8 Tf 0.95 0.96 0.98 rg " + (xTask + 5) + " " + (y - rowH + 6) + " Td (" + pdfEsc((i + 1) + ". " + t.name.slice(0, 22)) + ") Tj ET");
+
+      for (let d = 1; d <= mDays; d++) {
+        const dow = new Date(viewYear, viewMonth, d).getDay();
+        const cx = xStart + (d - 1) * cellW;
+        const dk = dateKey(viewYear, viewMonth, d);
+        const val = (state.records[dk] && state.records[dk][t.id]) || "";
+        if (val === "done") {
+          cmds.push("0.06 0.72 0.50 rg " + (cx + 2) + " " + (y - rowH + 3) + " " + (cellW - 4) + " " + (rowH - 6) + " re f");
+          cmds.push("BT /F2 7 Tf 1 1 1 rg " + (cx + Math.max(3, cellW / 2 - 2)) + " " + (y - rowH + 6) + " Td (D) Tj ET");
+        } else if (val === "miss") {
+          cmds.push("0.94 0.27 0.27 rg " + (cx + 2) + " " + (y - rowH + 3) + " " + (cellW - 4) + " " + (rowH - 6) + " re f");
+          cmds.push("BT /F2 7 Tf 1 1 1 rg " + (cx + Math.max(3, cellW / 2 - 2)) + " " + (y - rowH + 6) + " Td (X) Tj ET");
+        } else if (dow === 0) {
+          cmds.push("0.22 0.11 0.13 rg " + (cx + 1) + " " + (y - rowH + 1) + " " + (cellW - 2) + " " + (rowH - 2) + " re f");
+        }
+        cmds.push("0.24 0.28 0.34 RG 0.4 w " + cx + " " + (y - rowH) + " " + cellW + " " + rowH + " re S");
+      }
+      y -= rowH;
+    });
+
+    const st = computeStats();
+    cmds.push("BT /F1 9 Tf 0.65 0.71 0.80 rg 24 28 Td (" + pdfEsc("Legend: D = Done, X = Not Done  |  Month Done: " + st.monthDone + "  |  Month Missed: " + st.monthMiss + "  |  Tasks: " + state.tasks.length) + ") Tj ET");
+
+    const streamStr = cmds.join("\n");
+    const jsonB64 = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+    const backupComment = "%DAYGRID_BACKUP_BEGIN:" + jsonB64 + ":DAYGRID_BACKUP_END\n";
+
+    const objs = [
+      "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+      "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+      "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n",
+      "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+      "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n",
+      "6 0 obj\n<< /Length " + streamStr.length + " >>\nstream\n" + streamStr + "\nendstream\nendobj\n"
+    ];
+
+    let pdf = "%PDF-1.4\n";
+    const offsets = [0];
+    objs.forEach(o => { offsets.push(pdf.length); pdf += o; });
+    pdf += backupComment;
+    const xrefPos = pdf.length;
+    pdf += "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n";
+    for (let i = 1; i <= objs.length; i++) {
+      pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+    }
+    pdf += "trailer\n<< /Size " + (objs.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF\n";
+
+    const blob = new Blob([textEncoder.encode(pdf)], { type: "application/pdf" });
+    triggerDownload(blob, "DayGrid-" + MONTHS[viewMonth] + "-" + viewYear + ".pdf");
+    showToast("PDF exported");
+  }
+
+  async function importPdf(file) {
+    const buf = await file.arrayBuffer();
+    const raw = textDecoder.decode(new Uint8Array(buf));
+    const m = raw.match(/%DAYGRID_BACKUP_BEGIN:([A-Za-z0-9+/=]+):DAYGRID_BACKUP_END/);
+    if (!m) throw new Error("This PDF was not exported by DayGrid.");
+    const jsonStr = decodeURIComponent(escape(atob(m[1])));
+    state = sanitizeState(JSON.parse(jsonStr));
+    saveState();
+    applyTheme();
+    renderGrid();
+    showToast("PDF backup restored");
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+  }
+
+  /* ---------- Event Wiring ---------- */
+  $("btnPrevMonth").addEventListener("click", () => {
+    cancelActiveDrag();
+    viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderGrid();
+  });
+  $("btnNextMonth").addEventListener("click", () => {
+    cancelActiveDrag();
+    viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderGrid();
+  });
+  $("btnMonthTitle").addEventListener("click", openCalPopover);
+  $("btnTodayPill").addEventListener("click", () => scrollToToday(true));
+
+  $("calPrev").addEventListener("click", () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderMiniCal(); });
+  $("calNext").addEventListener("click", () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderMiniCal(); });
+  $("calClose").addEventListener("click", closeCalPopover);
+  $("calToday").addEventListener("click", () => { closeCalPopover(); scrollToToday(true); });
+  $("calPopover").addEventListener("click", e => { if (e.target === $("calPopover")) closeCalPopover(); });
+
+  $("quickAddForm").addEventListener("submit", e => {
+    e.preventDefault();
+    openTaskModal(null, $("quickInput").value.trim());
+  });
+  $("btnFab").addEventListener("click", () => { cancelActiveDrag(); openTaskModal(null, ""); });
+
+  $("taskModalClose").addEventListener("click", closeTaskModal);
+  $("taskModal").addEventListener("click", e => { if (e.target === $("taskModal")) closeTaskModal(); });
+  $("btnSaveTask").addEventListener("click", saveTaskFromModal);
+
+  $("btnDeleteTask").addEventListener("click", () => {
+    if (!editingTaskId) return;
+    const btn = $("btnDeleteTask");
+    if (!btn.classList.contains("is-confirm")) {
+      btn.classList.add("is-confirm");
+      btn.textContent = "Confirm?";
+      clearTimeout(deleteConfirmTimer);
+      deleteConfirmTimer = setTimeout(resetDeleteBtn, 4000);
+      return;
+    }
+    state.tasks = state.tasks.filter(t => t.id !== editingTaskId);
+    for (const dk of Object.keys(state.records)) {
+      delete state.records[dk][editingTaskId];
+      if (!Object.keys(state.records[dk]).length) delete state.records[dk];
+    }
+    saveState();
+    closeTaskModal();
+    renderGrid();
+    showToast("Task deleted");
+  });
+
+  $("btnMoveUp").addEventListener("click", () => {
+    const i = state.tasks.findIndex(t => t.id === editingTaskId);
+    if (i > 0) {
+      [state.tasks[i - 1], state.tasks[i]] = [state.tasks[i], state.tasks[i - 1]];
+      saveState();
+      renderGrid();
+      $("btnMoveUp").disabled = (i - 1) <= 0;
+      $("btnMoveDown").disabled = false;
+    }
+  });
+  $("btnMoveDown").addEventListener("click", () => {
+    const i = state.tasks.findIndex(t => t.id === editingTaskId);
+    if (i >= 0 && i < state.tasks.length - 1) {
+      [state.tasks[i + 1], state.tasks[i]] = [state.tasks[i], state.tasks[i + 1]];
+      saveState();
+      renderGrid();
+      $("btnMoveUp").disabled = false;
+      $("btnMoveDown").disabled = (i + 1) >= state.tasks.length - 1;
+    }
+  });
+
+  $("schedulePresetRow").addEventListener("click", e => {
+    const btn = e.target.closest("[data-sched]");
+    if (!btn) return;
+    draftSchedule = btn.dataset.sched;
+    if (draftSchedule === "daily") draftCustomDays = [0,1,2,3,4,5,6];
+    else if (draftSchedule === "weekdays") draftCustomDays = [1,2,3,4,5];
+    else if (draftSchedule === "weekends") draftCustomDays = [0,6];
+    updateScheduleUI();
+  });
+
+  $("customDaysRow").addEventListener("click", e => {
+    const btn = e.target.closest("[data-dow]");
+    if (!btn) return;
+    const d = Number(btn.dataset.dow);
+    if (draftCustomDays.includes(d)) {
+      if (draftCustomDays.length > 1) draftCustomDays = draftCustomDays.filter(x => x !== d);
+    } else {
+      draftCustomDays.push(d);
+      draftCustomDays.sort();
+    }
+    updateScheduleUI();
+  });
+
+  $("remEnabled").addEventListener("change", () => {
+    const on = $("remEnabled").checked;
+    $("remDetails").classList.toggle("is-hidden", !on);
+    if (!on) stopAllAudio();
+    else if (typeof Notification !== "undefined" && Notification.permission === "default") {
+      try { Notification.requestPermission().catch(() => {}); } catch (_) {}
+    }
+  });
+
+  $("remVolume").addEventListener("input", () => {
+    $("remVolLabel").textContent = $("remVolume").value + "%";
+  });
+
+  $("remRepeatRow").addEventListener("click", e => {
+    const btn = e.target.closest("[data-repeat]");
+    if (!btn) return;
+    draftRepeat = btn.dataset.repeat;
+    updateRepeatUI();
+  });
+
+  $("btnPreviewSound").addEventListener("click", () => {
+    if (playingSoundId) { stopAllAudio(); return; }
+    playReminderSound(draftSound, Number($("remVolume").value) || 80, draftRepeat);
+  });
+
+  $("btnTestBanner").addEventListener("click", () => {
+    showAlertBanner({
+      id: "test",
+      name: $("taskNameInput").value.trim() || "Sample Habit",
+      reminder: {
+        enabled: true,
+        time: $("remTime").value || "09:00",
+        sound: draftSound,
+        volume: Number($("remVolume").value) || 80,
+        repeat: draftRepeat
+      }
+    }, true);
+  });
+
+  $("alertDone").addEventListener("click", () => {
+    if (activeAlertTaskId) {
+      const dk = dateKey(today.y, today.m, today.d);
+      if (!state.records[dk]) state.records[dk] = {};
+      state.records[dk][activeAlertTaskId] = "done";
+      saveState();
+      renderGrid();
+      showToast("Marked Done");
+    }
+    dismissAlertBanner();
+  });
+  $("alertSnooze").addEventListener("click", () => {
+    if (activeAlertTaskId) snoozedReminders[activeAlertTaskId] = Date.now() + 5 * 60 * 1000;
+    showToast("Snoozed 5 minutes");
+    dismissAlertBanner();
+  });
+  $("alertDismiss").addEventListener("click", dismissAlertBanner);
+
+  $("btnAchievements").addEventListener("click", openAchModal);
+  $("btnStats").addEventListener("click", openStatsModal);
+  $("btnTheme").addEventListener("click", openThemeModal);
+  $("btnIO").addEventListener("click", () => $("ioModal").classList.remove("is-hidden"));
+
+  document.querySelectorAll("[data-close]").forEach(btn => {
+    btn.addEventListener("click", () => $(btn.dataset.close).classList.add("is-hidden"));
+  });
+  ["themeModal","statsModal","achModal","ioModal"].forEach(id => {
+    $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).classList.add("is-hidden"); });
+  });
+
+  $("themeModeRow").addEventListener("click", e => {
+    const btn = e.target.closest("[data-theme-mode]");
+    if (!btn) return;
+    state.themeMode = btn.dataset.themeMode;
+    saveState();
+    applyTheme();
+    openThemeModal();
+  });
+
+  $("customAccentInput").addEventListener("input", e => {
+    state.paletteId = "custom";
+    state.customAccent = e.target.value;
+    $("customAccentLabel").textContent = state.customAccent.toUpperCase();
+    document.querySelectorAll(".palette-card").forEach(c => c.classList.remove("is-active"));
+    saveState();
+    applyTheme();
+    renderGrid();
+  });
+
+  $("btnExportExcel").addEventListener("click", exportExcel);
+  $("btnExportPdf").addEventListener("click", exportPdf);
+  $("btnImportFile").addEventListener("click", () => $("importFileInput").click());
+  $("importFileInput").addEventListener("change", async e => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith(".xlsx")) await importExcel(file);
+      else if (lower.endsWith(".pdf")) await importPdf(file);
+      else showToast("Please select a .xlsx or .pdf file");
+      $("ioModal").classList.add("is-hidden");
+    } catch (err) {
+      showToast(err && err.message ? err.message : "Could not import file");
+    }
+  });
+
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      cancelActiveDrag();
+      stopAllAudio();
+      closeCalPopover();
+      closeTaskModal();
+      ["themeModal","statsModal","achModal","ioModal"].forEach(id => $(id).classList.add("is-hidden"));
+    }
+  });
+
+  window.addEventListener("pagehide", () => { cancelActiveDrag(); stopAllAudio(); });
+  window.addEventListener("blur", cancelActiveDrag);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { cancelActiveDrag(); stopAllAudio(); return; }
+    const fresh = parseToday();
+    const freshKey = dateKey(fresh.y, fresh.m, fresh.d);
+    if (freshKey !== lastScrollDateKey) {
+      today = fresh;
+      lastScrollDateKey = freshKey;
+      viewYear = today.y;
+      viewMonth = today.m;
+      renderGrid();
+      requestAnimationFrame(() => scrollToDay(today.d, false));
+    }
+  });
+
+  /* ---------- Boot ---------- */
+  try {
+    applyTheme();
+    renderGrid();
+    requestAnimationFrame(() => {
+      scrollToDay(today.d, false);
+      requestAnimationFrame(updateTodayPill);
+    });
+  } catch (err) {
+    document.body.innerHTML =
+      '<div style="padding:28px;font-family:sans-serif;background:#14171d;color:#fff;min-height:100vh;">' +
+      '<h2>DayGrid Recovery</h2><p>Saved data could not be loaded.</p>' +
+      '<button onclick="localStorage.removeItem(\'daygrid_state_v5\');location.reload();" ' +
+      'style="padding:12px 18px;border:none;border-radius:10px;background:#10b981;color:#fff;font-weight:bold;">Reset &amp; Recover</button></div>';
+  }
+})();
+</script>
+</body>
+</html>
+Displaying daygrid-index.html.
