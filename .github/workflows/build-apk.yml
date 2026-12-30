@@ -1,0 +1,277 @@
+name: Build DayGrid APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'www/**'
+      - 'native-android/**'
+      - 'version.json'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Read version.json and sync into www/index.html
+        id: ver
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, re
+
+          with open("version.json", "r", encoding="utf-8") as f:
+              v = json.load(f)
+
+          code = int(v["versionCode"])
+          name = str(v["versionName"]).strip()
+          notes = str(v.get("notes", "")).strip() or f"DayGrid v{name}"
+
+          if code < 1 or not re.match(r"^[0-9A-Za-z._-]+$", name):
+              raise SystemExit(f"Invalid version.json values: code={code}, name={name}")
+
+          with open("www/index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          html_new, c1 = re.subn(
+              r"const APP_VERSION_CODE = \d+;",
+              f"const APP_VERSION_CODE = {code};",
+              html,
+              count=1,
+          )
+          html_new, c2 = re.subn(
+              r'const APP_VERSION_NAME = "[^"]*";',
+              f'const APP_VERSION_NAME = "{name}";',
+              html_new,
+              count=1,
+          )
+          if c1 != 1 or c2 != 1:
+              print(f"Warning: version constants not found (c1={c1}, c2={c2})")
+          else:
+              with open("www/index.html", "w", encoding="utf-8") as f:
+                  f.write(html_new)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"version_code={code}\n")
+              out.write(f"version_name={name}\n")
+              out.write("notes<<DAYGRID_EOF\n")
+              out.write(notes + "\n")
+              out.write("DAYGRID_EOF\n")
+
+          print(f"Synced versionCode={code}, versionName={name}")
+          PYEOF
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Accept licenses & install Android 36 SDK
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Initialize Capacitor 8 and add Android platform
+        run: |
+          npm init -y
+          npm install @capacitor/core@8 @capacitor/android@8
+          npm install -D @capacitor/cli@8
+          npx cap init "DayGrid" com.daygrid.app --web-dir www
+          npx cap add android
+
+      - name: Install native plugins (Updater, Reminders, File Saver) & patch Android project
+        env:
+          VERSION_CODE: ${{ steps.ver.outputs.version_code }}
+          VERSION_NAME: ${{ steps.ver.outputs.version_name }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p android/app/src/main/java/com/daygrid/app
+          mkdir -p android/app/src/main/res/xml
+          cp native-android/*.java android/app/src/main/java/com/daygrid/app/
+          cp native-android/daygrid_update_paths.xml android/app/src/main/res/xml/
+
+          python3 - <<'PYEOF'
+          import os, re, base64
+
+          vcode = int(os.environ["VERSION_CODE"])
+          vname = os.environ["VERSION_NAME"]
+
+          # 1. Patch AndroidManifest.xml (permissions + FileProvider + ReminderReceiver + BootReceiver)
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              mf = f.read()
+
+          permissions = [
+              ('android.permission.INTERNET', '<uses-permission android:name="android.permission.INTERNET" />'),
+              ('android.permission.REQUEST_INSTALL_PACKAGES', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />'),
+              ('android.permission.POST_NOTIFICATIONS', '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'),
+              ('android.permission.SCHEDULE_EXACT_ALARM', '<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />'),
+              ('android.permission.RECEIVE_BOOT_COMPLETED', '<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />'),
+              ('android.permission.VIBRATE', '<uses-permission android:name="android.permission.VIBRATE" />'),
+              ('android.permission.WRITE_EXTERNAL_STORAGE', '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />'),
+          ]
+
+          for perm_name, perm_tag in permissions:
+              if perm_name not in mf:
+                  mf = re.sub(
+                      r"(<manifest[^>]*>)",
+                      r"\1\n    " + perm_tag,
+                      mf,
+                      count=1,
+                  )
+
+          app_additions = []
+          if "com.daygrid.app.UpdateFileProvider" not in mf and ".UpdateFileProvider" not in mf:
+              app_additions.append(
+                  '        <provider\n'
+                  '            android:name=".UpdateFileProvider"\n'
+                  '            android:authorities="${applicationId}.updateprovider"\n'
+                  '            android:exported="false"\n'
+                  '            android:grantUriPermissions="true">\n'
+                  '            <meta-data\n'
+                  '                android:name="android.support.FILE_PROVIDER_PATHS"\n'
+                  '                android:resource="@xml/daygrid_update_paths" />\n'
+                  '        </provider>\n'
+              )
+          if "com.daygrid.app.ReminderReceiver" not in mf and ".ReminderReceiver" not in mf:
+              app_additions.append(
+                  '        <receiver\n'
+                  '            android:name=".ReminderReceiver"\n'
+                  '            android:exported="false" />\n'
+              )
+          if "com.daygrid.app.BootReceiver" not in mf and ".BootReceiver" not in mf:
+              app_additions.append(
+                  '        <receiver\n'
+                  '            android:name=".BootReceiver"\n'
+                  '            android:exported="true">\n'
+                  '            <intent-filter>\n'
+                  '                <action android:name="android.intent.action.BOOT_COMPLETED" />\n'
+                  '                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />\n'
+                  '                <action android:name="android.intent.action.TIME_SET" />\n'
+                  '                <action android:name="android.intent.action.TIMEZONE_CHANGED" />\n'
+                  '            </intent-filter>\n'
+                  '        </receiver>\n'
+              )
+
+          if app_additions:
+              if "</application>" not in mf:
+                  raise SystemExit("Could not find </application> in AndroidManifest.xml")
+              mf = mf.replace("</application>", "\n" + "".join(app_additions) + "    </application>", 1)
+
+          with open(manifest_path, "w", encoding="utf-8") as f:
+              f.write(mf)
+          print("Patched AndroidManifest.xml")
+
+          # 2. Patch android/app/build.gradle (versionCode, versionName, optional release keystore)
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              gr = f.read()
+
+          gr, nc = re.subn(r"versionCode\s*=?\s*\d+", f"versionCode {vcode}", gr, count=1)
+          gr, nn = re.subn(r'versionName\s*=?\s*"[^"]*"', f'versionName "{vname}"', gr, count=1)
+          if nc != 1 or nn != 1:
+              raise SystemExit(f"Could not update version in build.gradle (nc={nc}, nn={nn})")
+
+          has_signing = all(os.environ.get(k) for k in [
+              "KEYSTORE_BASE64", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD"
+          ])
+
+          if has_signing:
+              ks_bytes = base64.b64decode(os.environ["KEYSTORE_BASE64"].strip())
+              with open("android/app/daygrid-release.keystore", "wb") as kf:
+                  kf.write(ks_bytes)
+
+              signing_block = (
+                  "\n    signingConfigs {\n"
+                  "        release {\n"
+                  '            storeFile file("daygrid-release.keystore")\n'
+                  '            storePassword System.getenv("KEYSTORE_PASSWORD")\n'
+                  '            keyAlias System.getenv("KEY_ALIAS")\n'
+                  '            keyPassword System.getenv("KEY_PASSWORD")\n'
+                  "        }\n"
+                  "    }\n"
+              )
+              gr, sb_n = re.subn(r"(buildTypes\s*\{)", signing_block + r"    \1", gr, count=1)
+              if sb_n != 1:
+                  raise SystemExit("Could not inject signingConfigs block into build.gradle")
+
+              gr, sc_n = re.subn(
+                  r"(buildTypes\s*\{[\s\S]*?release\s*\{)",
+                  r"\1\n            signingConfig signingConfigs.release",
+                  gr,
+                  count=1,
+              )
+              if sc_n != 1:
+                  raise SystemExit("Could not attach signingConfig to release buildType")
+              print("Configured fixed release signingConfig from GitHub Secrets")
+          else:
+              print("WARNING: Signing secrets not set; will build debug APK.")
+
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(gr)
+          PYEOF
+
+      - name: Sync web app into Android project
+        run: npx cap sync android
+
+      - name: Build DayGrid APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "Building SIGNED release APK..."
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../DayGrid.apk
+          else
+            echo "::warning::Keystore secrets not configured yet. Building DEBUG APK."
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../DayGrid.apk
+          fi
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f android/app/daygrid-release.keystore
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: DayGrid.apk
+          archive: false
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.ver.outputs.version_name }}
+          NOTES: ${{ steps.ver.outputs.notes }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Updating existing release $TAG..."
+            gh release upload "$TAG" DayGrid.apk --clobber
+            gh release edit "$TAG" --title "DayGrid $TAG" --notes "$NOTES" --latest
+          else
+            echo "Creating new release $TAG..."
+            gh release create "$TAG" DayGrid.apk --title "DayGrid $TAG" --notes "$NOTES" --latest
+          fi
