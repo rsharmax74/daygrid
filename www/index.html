@@ -1344,6 +1344,178 @@
     line-height: 1.45;
   }
 
+  /* Daily Notes Feature */
+  .notes-dot {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--accent-hover);
+    border: 1.5px solid var(--bg-header);
+    pointer-events: none;
+  }
+  th.col-day {
+    cursor: pointer;
+  }
+  th.col-day .day-head {
+    position: relative;
+  }
+  th.col-day.has-note .day-head::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--accent-hover);
+  }
+  th.col-day.is-sunday.has-note .day-head::after {
+    background: var(--sunday-text);
+  }
+  .note-date-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .note-date-input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 0 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    outline: none;
+    color-scheme: dark;
+  }
+  html[data-theme="light"] .note-date-input {
+    color-scheme: light;
+  }
+  .note-date-input:focus {
+    border-color: var(--accent-hover);
+  }
+  .note-nav-btn {
+    width: 38px;
+    height: 40px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .note-nav-btn:active { transform: scale(0.93); }
+  .note-today-btn {
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .note-today-btn:active { transform: scale(0.95); }
+  .note-date-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+  .note-status-chip {
+    font-weight: 700;
+    color: var(--text-dim);
+  }
+  .note-status-chip.is-saved {
+    color: var(--accent-text);
+  }
+  .note-status-chip.is-dirty {
+    color: #fbbf24;
+  }
+  .note-textarea {
+    width: 100%;
+    min-height: 155px;
+    resize: vertical;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 12px 13px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    outline: none;
+  }
+  .note-textarea::placeholder { color: var(--text-dim); }
+  .note-textarea:focus { border-color: var(--accent-hover); }
+  .note-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-top: 5px;
+  }
+  .saved-notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 190px;
+    overflow-y: auto;
+  }
+  .saved-note-item {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 11px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .saved-note-item:active { transform: scale(0.99); }
+  .saved-note-item.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .saved-note-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent-text);
+  }
+  .saved-note-preview {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 400px) {
+    .app-header { padding-left: 10px; padding-right: 10px; }
+    .brand { gap: 8px; }
+    .brand-title { font-size: 18px; }
+    .header-actions { gap: 2px; }
+    .icon-btn { width: 34px; height: 34px; }
+  }
+
   @media print {
     html, body, #app, .grid-viewport {
       height: auto !important;
@@ -1380,6 +1552,15 @@
       <span class="brand-title">DayGrid</span>
     </div>
     <div class="header-actions">
+      <button class="icon-btn" id="btnNotes" aria-label="Daily Notes" title="Daily Notes">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="8" y1="13" x2="16" y2="13"></line>
+          <line x1="8" y1="17" x2="13" y2="17"></line>
+        </svg>
+        <span class="notes-dot is-hidden" id="notesTodayDot"></span>
+      </button>
       <button class="icon-btn" id="btnAchievements" aria-label="Achievements" title="Achievements">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
@@ -1659,7 +1840,7 @@
       </div>
       <div class="io-card">
         <div class="field-label" style="margin:0;">App Updates</div>
-        <div class="io-desc">Installed version: <b id="installedVersionText">v1.0.0 (Build 1)</b><span id="updateCheckStatus"></span></div>
+        <div class="io-desc">Installed version: <b id="installedVersionText">v1.0.1 (Build 2)</b><span id="updateCheckStatus"></span></div>
         <button type="button" class="btn-secondary" id="btnCheckUpdates" style="width:100%;">Check for Updates</button>
       </div>
     </div>
@@ -1707,6 +1888,49 @@
   </div>
 </div>
 
+<!-- Daily Notes Modal -->
+<div class="modal-backdrop is-hidden" id="notesModal">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="notesModalTitle">
+    <div class="sheet-head">
+      <span class="sheet-title" id="notesModalTitle">Daily Notes</span>
+      <button class="close-btn" id="notesCloseBtn" aria-label="Close">×</button>
+    </div>
+    <div class="sheet-body">
+      <div>
+        <div class="field-label">Choose Date</div>
+        <div class="note-date-bar">
+          <button type="button" class="note-nav-btn" id="notePrevDay" aria-label="Previous Day">◀</button>
+          <input type="date" class="note-date-input" id="noteDateInput" />
+          <button type="button" class="note-nav-btn" id="noteNextDay" aria-label="Next Day">▶</button>
+          <button type="button" class="note-today-btn" id="noteTodayBtn">Today</button>
+        </div>
+        <div class="note-date-sub">
+          <span id="noteDatePretty">Wednesday, Dec 30, 2026</span>
+          <span class="note-status-chip" id="noteStatusChip">No note</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label">Note</div>
+        <textarea class="note-textarea" id="noteTextInput" maxlength="5000" placeholder="Write your daily note, study summary, or reminder here..."></textarea>
+        <div class="note-meta-row">
+          <span>Saved on device &amp; included in backups</span>
+          <span id="noteCharCount">0 / 5000</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label">Saved Notes (<span id="savedNotesCount">0</span>)</div>
+        <div class="saved-notes-list" id="savedNotesList"></div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn-danger is-hidden" id="btnDeleteNote">Delete</button>
+      <button type="button" class="btn-primary" id="btnSaveNote">Save Note</button>
+    </div>
+  </div>
+</div>
+
 <!-- Active Reminder Alert Banner -->
 <div class="alert-banner is-hidden" id="alertBanner" role="alert">
   <div class="alert-title" id="alertTitle">Task Reminder</div>
@@ -1730,8 +1954,8 @@
   const MAX_LOOP_CYCLES = 20;
 
   /* ---------- In-App Update Config (auto-synced from version.json by GitHub Actions) ---------- */
-  const APP_VERSION_CODE = 1;
-  const APP_VERSION_NAME = "1.0.0";
+  const APP_VERSION_CODE = 2;
+  const APP_VERSION_NAME = "1.0.1";
   const UPDATE_INFO_URL = "https://raw.githubusercontent.com/rsharmax74/daygrid/main/version.json";
   const DEFAULT_APK_URL = "https://github.com/rsharmax74/daygrid/releases/latest/download/DayGrid.apk";
 
@@ -1802,7 +2026,8 @@
         { id: "t6", name: "Reading",         color: "#fb923c", schedule: "daily",    customDays: [0,1,2,3,4,5,6], reminder: defaultReminder() },
         { id: "t7", name: "Science",         color: "#818cf8", schedule: "weekdays", customDays: [1,2,3,4,5],     reminder: defaultReminder() }
       ],
-      records: {}
+      records: {},
+      notes: {}
     };
   }
 
@@ -1860,7 +2085,15 @@
         if (Object.keys(cleanDay).length) records[dk] = cleanDay;
       }
     }
-    return { version: 5, themeMode, paletteId, customAccent, tasks, records };
+    const notes = {};
+    if (raw.notes && typeof raw.notes === "object") {
+      for (const dk of Object.keys(raw.notes)) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) continue;
+        const txt = typeof raw.notes[dk] === "string" ? raw.notes[dk].trim().slice(0, 5000) : "";
+        if (txt) notes[dk] = txt;
+      }
+    }
+    return { version: 5, themeMode, paletteId, customAccent, tasks, records, notes };
   }
 
   function loadState() {
@@ -2171,12 +2404,20 @@
 
     for (let d = 1; d <= totalDays; d++) {
       const dow = new Date(viewYear, viewMonth, d).getDay();
+      const thDk = dateKey(viewYear, viewMonth, d);
       const th = document.createElement("th");
       th.className = "col-day";
       th.dataset.day = String(d);
       if (dow === 0) th.classList.add("is-sunday");
       if (viewYear === today.y && viewMonth === today.m && d === today.d) th.classList.add("is-today");
+      if (state.notes && state.notes[thDk]) {
+        th.classList.add("has-note");
+        th.title = "View note for " + thDk;
+      } else {
+        th.title = "Add note for " + thDk;
+      }
       th.innerHTML = '<div class="day-head"><span class="day-num">' + d + '</span><span class="day-dow">' + DOW_SHORT[dow] + '</span></div>';
+      th.addEventListener("click", () => openNotesModal(thDk));
       trH.appendChild(th);
     }
     head.innerHTML = "";
@@ -2266,6 +2507,7 @@
     body.appendChild(frag);
 
     updateTrophyBadge();
+    updateNotesDot();
     updateTodayPill();
   }
 
@@ -3181,6 +3423,16 @@
     const sheet2 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + bRows.join("") + '</sheetData></worksheet>';
 
+    const noteKeys = state.notes ? Object.keys(state.notes).sort().reverse() : [];
+    const nRows = ['<row r="1">' + cellInline(1, 0, "Date", 1) + cellInline(1, 1, "Note", 1) + '</row>'];
+    noteKeys.forEach((dk, idx) => {
+      nRows.push('<row r="' + (idx + 2) + '">' + cellInline(idx + 2, 0, dk, 0) + cellInline(idx + 2, 1, state.notes[dk], 0) + '</row>');
+    });
+    const sheet3 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="60" customWidth="1"/></cols>' +
+      '<sheetData>' + nRows.join("") + '</sheetData></worksheet>';
+
     const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
       '<fonts count="3">' +
@@ -3214,6 +3466,7 @@
       '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
       '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
       '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
       '</Types>';
 
     const rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -3226,13 +3479,15 @@
       '<sheets>' +
       '<sheet name="DayGrid" sheetId="1" r:id="rId1"/>' +
       '<sheet name="DayGrid_Backup" sheetId="2" r:id="rId2"/>' +
+      '<sheet name="Notes" sheetId="3" r:id="rId3"/>' +
       '</sheets></workbook>';
 
     const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
       '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>' +
-      '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>' +
+      '<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
       '</Relationships>';
 
     const blob = createZipStore([
@@ -3242,7 +3497,8 @@
       { name: "xl/_rels/workbook.xml.rels", data: wbRels },
       { name: "xl/styles.xml", data: styles },
       { name: "xl/worksheets/sheet1.xml", data: sheet1 },
-      { name: "xl/worksheets/sheet2.xml", data: sheet2 }
+      { name: "xl/worksheets/sheet2.xml", data: sheet2 },
+      { name: "xl/worksheets/sheet3.xml", data: sheet3 }
     ]);
     saveOrDownloadFile(
       blob,
@@ -3893,6 +4149,7 @@
       closeCalPopover();
       closeTaskModal();
       ["themeModal","statsModal","achModal","ioModal"].forEach(id => $(id).classList.add("is-hidden"));
+      if (!$("notesModal").classList.contains("is-hidden")) closeNotesModal();
       if (!$("updateModal").classList.contains("is-hidden")) closeUpdateModal();
     }
   });
@@ -3921,6 +4178,188 @@
       renderGrid();
       requestAnimationFrame(() => scrollToDay(today.d, false));
     }
+  });
+
+  /* ---------- Daily Notes Engine ---------- */
+  let activeNoteDate = dateKey(today.y, today.m, today.d);
+  let noteDeleteConfirmTimer = null;
+
+  function formatPrettyDate(dk) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dk || "");
+    if (!m) return dk || "";
+    const y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+    const dt = new Date(y, mo, d);
+    const todayDk = dateKey(today.y, today.m, today.d);
+    const label = DOW_LONG[dt.getDay()] + ", " + MONTHS_SHORT[mo] + " " + d + ", " + y;
+    return dk === todayDk ? (label + " · Today") : label;
+  }
+
+  function shiftDateKey(dk, deltaDays) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dk || "");
+    const base = m
+      ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+      : new Date(today.y, today.m, today.d);
+    base.setDate(base.getDate() + deltaDays);
+    return dateKey(base.getFullYear(), base.getMonth(), base.getDate());
+  }
+
+  function updateNotesDot() {
+    const dot = $("notesTodayDot");
+    if (!dot) return;
+    const todayDk = dateKey(today.y, today.m, today.d);
+    const hasTodayNote = Boolean(state.notes && state.notes[todayDk]);
+    dot.classList.toggle("is-hidden", !hasTodayNote);
+  }
+
+  function resetNoteDeleteBtn() {
+    clearTimeout(noteDeleteConfirmTimer);
+    noteDeleteConfirmTimer = null;
+    const delBtn = $("btnDeleteNote");
+    if (delBtn) {
+      delBtn.classList.remove("is-confirm");
+      delBtn.textContent = "Delete";
+    }
+  }
+
+  function updateNoteEditorStatus() {
+    const txt = $("noteTextInput").value;
+    const saved = (state.notes && state.notes[activeNoteDate]) || "";
+    const chip = $("noteStatusChip");
+    $("noteCharCount").textContent = txt.length + " / 5000";
+
+    if (txt.trim() !== saved) {
+      chip.textContent = "Unsaved changes";
+      chip.className = "note-status-chip is-dirty";
+    } else if (saved) {
+      chip.textContent = "Saved";
+      chip.className = "note-status-chip is-saved";
+    } else {
+      chip.textContent = "No note";
+      chip.className = "note-status-chip";
+    }
+    $("btnDeleteNote").classList.toggle("is-hidden", !saved);
+  }
+
+  function renderSavedNotesList() {
+    const listEl = $("savedNotesList");
+    const countEl = $("savedNotesCount");
+    const keys = state.notes ? Object.keys(state.notes).sort().reverse() : [];
+    countEl.textContent = String(keys.length);
+    listEl.innerHTML = "";
+
+    if (!keys.length) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "font-size:12.5px;color:var(--text-dim);padding:10px 4px;text-align:center;";
+      empty.textContent = "No saved notes yet. Pick a date above and tap Save Note.";
+      listEl.appendChild(empty);
+      return;
+    }
+
+    keys.forEach(dk => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "saved-note-item" + (dk === activeNoteDate ? " is-active" : "");
+      const head = document.createElement("div");
+      head.className = "saved-note-head";
+      head.innerHTML = '<span>' + escHtml(formatPrettyDate(dk)) + '</span><span>' + escHtml(dk) + '</span>';
+      const prev = document.createElement("div");
+      prev.className = "saved-note-preview";
+      prev.textContent = state.notes[dk].replace(/\s+/g, " ");
+      btn.appendChild(head);
+      btn.appendChild(prev);
+      btn.addEventListener("click", () => {
+        setNoteDate(dk);
+      });
+      listEl.appendChild(btn);
+    });
+  }
+
+  function setNoteDate(dk) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dk || "")) {
+      dk = dateKey(today.y, today.m, today.d);
+    }
+    resetNoteDeleteBtn();
+    activeNoteDate = dk;
+    $("noteDateInput").value = dk;
+    $("noteDatePretty").textContent = formatPrettyDate(dk);
+    $("noteTextInput").value = (state.notes && state.notes[dk]) || "";
+    updateNoteEditorStatus();
+    renderSavedNotesList();
+  }
+
+  function openNotesModal(dk) {
+    cancelActiveDrag();
+    if (!state.notes || typeof state.notes !== "object") state.notes = {};
+    const targetDk = (typeof dk === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dk))
+      ? dk
+      : dateKey(today.y, today.m, today.d);
+    setNoteDate(targetDk);
+    $("notesModal").classList.remove("is-hidden");
+  }
+
+  function closeNotesModal() {
+    resetNoteDeleteBtn();
+    $("notesModal").classList.add("is-hidden");
+  }
+
+  $("btnNotes").addEventListener("click", () => openNotesModal(dateKey(today.y, today.m, today.d)));
+  $("notesCloseBtn").addEventListener("click", closeNotesModal);
+  $("notesModal").addEventListener("click", e => { if (e.target === $("notesModal")) closeNotesModal(); });
+
+  $("noteDateInput").addEventListener("change", e => {
+    if (e.target.value) setNoteDate(e.target.value);
+  });
+  $("notePrevDay").addEventListener("click", () => setNoteDate(shiftDateKey(activeNoteDate, -1)));
+  $("noteNextDay").addEventListener("click", () => setNoteDate(shiftDateKey(activeNoteDate, 1)));
+  $("noteTodayBtn").addEventListener("click", () => setNoteDate(dateKey(today.y, today.m, today.d)));
+  $("noteTextInput").addEventListener("input", updateNoteEditorStatus);
+
+  $("btnSaveNote").addEventListener("click", () => {
+    if (!state.notes || typeof state.notes !== "object") state.notes = {};
+    const cleaned = $("noteTextInput").value.trim().slice(0, 5000);
+    if (cleaned) {
+      state.notes[activeNoteDate] = cleaned;
+      showToast("Note saved for " + activeNoteDate);
+    } else {
+      if (state.notes[activeNoteDate]) {
+        delete state.notes[activeNoteDate];
+        showToast("Empty note removed");
+      } else {
+        showToast("Write something to save a note");
+        $("noteTextInput").focus();
+        return;
+      }
+    }
+    saveState();
+    updateNoteEditorStatus();
+    renderSavedNotesList();
+    const vp = $("gridViewport");
+    const sl = vp ? vp.scrollLeft : 0, st = vp ? vp.scrollTop : 0;
+    renderGrid();
+    if (vp) { vp.scrollLeft = sl; vp.scrollTop = st; }
+  });
+
+  $("btnDeleteNote").addEventListener("click", () => {
+    if (!state.notes || !state.notes[activeNoteDate]) return;
+    const delBtn = $("btnDeleteNote");
+    if (!delBtn.classList.contains("is-confirm")) {
+      delBtn.classList.add("is-confirm");
+      delBtn.textContent = "Confirm?";
+      clearTimeout(noteDeleteConfirmTimer);
+      noteDeleteConfirmTimer = setTimeout(resetNoteDeleteBtn, 4000);
+      return;
+    }
+    delete state.notes[activeNoteDate];
+    $("noteTextInput").value = "";
+    resetNoteDeleteBtn();
+    saveState();
+    updateNoteEditorStatus();
+    renderSavedNotesList();
+    const vp = $("gridViewport");
+    const sl = vp ? vp.scrollLeft : 0, st = vp ? vp.scrollTop : 0;
+    renderGrid();
+    if (vp) { vp.scrollLeft = sl; vp.scrollTop = st; }
+    showToast("Note deleted");
   });
 
   /* ---------- In-App APK Downloader & Installer Engine ---------- */
