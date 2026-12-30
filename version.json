@@ -1,0 +1,6 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "apkUrl": "https://github.com/rsharmax74/daygrid/releases/latest/download/DayGrid.apk",
+  "notes": "Fresh DayGrid v1.0.0 build with native background task reminders, Excel/PDF saving to Downloads/DayGrid with Share/Open, drag-and-drop reordering, and in-app APK updates."
+}
