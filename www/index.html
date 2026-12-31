@@ -30,6 +30,10 @@
     --accent-fg: #ffffff;
     --done: #10b981;
     --miss: #ef4444;
+    --off: #3b82f6;
+    --off-bg: rgba(59, 130, 246, 0.14);
+    --off-head-bg: rgba(59, 130, 246, 0.24);
+    --off-text: #60a5fa;
     --shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
     --col-num: 44px;
     --col-task: 148px;
@@ -50,6 +54,9 @@
     --text-dim: #64748b;
     --sunday-bg: rgba(239, 68, 68, 0.13);
     --sunday-head-bg: rgba(239, 68, 68, 0.20);
+    --off-bg: rgba(59, 130, 246, 0.15);
+    --off-head-bg: rgba(59, 130, 246, 0.25);
+    --off-text: #60a5fa;
   }
 
   html[data-theme="light"] {
@@ -66,6 +73,10 @@
     --sunday-bg: rgba(239, 68, 68, 0.08);
     --sunday-head-bg: rgba(239, 68, 68, 0.12);
     --sunday-text: #dc2626;
+    --off: #2563eb;
+    --off-bg: rgba(59, 130, 246, 0.10);
+    --off-head-bg: rgba(59, 130, 246, 0.17);
+    --off-text: #2563eb;
     --today-col-bg: rgba(16, 185, 129, 0.08);
     --shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
   }
@@ -73,6 +84,20 @@
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  input, textarea, [contenteditable="true"] {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    -webkit-touch-callout: default !important;
   }
 
   html, body {
@@ -424,6 +449,22 @@
     background: linear-gradient(var(--today-col-bg), var(--today-col-bg)), var(--sunday-bg);
   }
 
+  th.is-offday-col {
+    background: var(--off-head-bg) !important;
+    color: var(--off-text) !important;
+  }
+  th.is-offday-col .day-dow { color: var(--off-text) !important; }
+  th.is-today.is-offday-col {
+    box-shadow: inset 0 -2.5px 0 var(--off), inset 1px 0 0 var(--accent), inset -1px 0 0 var(--accent);
+  }
+  td.is-offday-col {
+    background: var(--off-bg);
+  }
+  td.is-today.is-offday-col {
+    background: linear-gradient(var(--today-col-bg), var(--today-col-bg)), var(--off-bg);
+    box-shadow: inset 1px 0 0 rgba(59, 130, 246, 0.55), inset -1px 0 0 rgba(59, 130, 246, 0.55);
+  }
+
   .task-row td { height: var(--row-h); }
 
   /* Drag-and-drop reordering */
@@ -486,6 +527,9 @@
   .task-row.is-drag-source td.is-sunday {
     background: linear-gradient(var(--sunday-bg), var(--sunday-bg)), var(--surface-2) !important;
   }
+  .task-row.is-drag-source td.is-offday-col {
+    background: linear-gradient(var(--off-bg), var(--off-bg)), var(--surface-2) !important;
+  }
   .task-row.is-drag-source td.is-today {
     background: linear-gradient(var(--today-col-bg), var(--today-col-bg)), var(--surface-2) !important;
   }
@@ -544,6 +588,7 @@
     place-items: center;
     cursor: pointer;
     padding: 0;
+    touch-action: manipulation;
     transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
   }
   .check-btn:active { transform: scale(0.84); }
@@ -562,6 +607,15 @@
     border-color: var(--miss);
     opacity: 1;
     border-style: solid;
+  }
+  .check-btn.is-off {
+    background: var(--off);
+    border-color: var(--off);
+    opacity: 1;
+    border-style: solid;
+  }
+  td.is-offday-col .check-btn.is-offday {
+    border-color: rgba(59, 130, 246, 0.55);
   }
   .check-btn svg {
     width: 17px;
@@ -665,6 +719,16 @@
   }
   .mini-cal-day:hover { background: var(--surface-2); }
   .mini-cal-day.is-sun { color: var(--sunday-text); }
+  .mini-cal-day.is-off {
+    background: var(--off-head-bg);
+    color: var(--off-text);
+    font-weight: 800;
+  }
+  .mini-cal-day.is-today.is-off {
+    background: var(--off);
+    color: #ffffff;
+    box-shadow: 0 0 0 2px var(--accent-hover) inset;
+  }
   .mini-cal-day.is-muted { opacity: 0.35; }
   .mini-cal-day.is-today {
     background: var(--accent);
@@ -1516,6 +1580,266 @@
     .icon-btn { width: 34px; height: 34px; }
   }
 
+  /* Off / Busy Legend Strip & Day Status Card */
+  .grid-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 12px;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .grid-legend::-webkit-scrollbar { display: none; }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .leg-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .leg-dot.is-sun { background: var(--sunday-text); }
+  .leg-dot.is-off { background: var(--off); }
+  .leg-dot.is-done { background: var(--done); }
+  .notes-dot.is-off { background: var(--off); }
+  th.col-day.is-offday-col.has-note .day-head::after {
+    background: var(--off-text);
+  }
+  .offday-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .offday-card.is-active {
+    background: var(--off-bg);
+    border-color: rgba(59, 130, 246, 0.55);
+  }
+  .offday-switch input:checked + .slider {
+    background: var(--off);
+    border-color: var(--off);
+  }
+  .off-pill.is-active {
+    background: var(--off-head-bg);
+    border-color: var(--off);
+    color: var(--off-text);
+  }
+  .saved-note-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .note-off-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--off-head-bg);
+    color: var(--off-text);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+  }
+  .stat-off-bar {
+    background: var(--off-bg);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 13px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--off-text);
+  }
+
+  /* Happy New Year Pop-up */
+  .ny-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: rgba(5, 8, 14, 0.78);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+  }
+  .ny-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .ny-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 360px;
+    border-radius: 26px;
+    padding: 26px 22px 22px 22px;
+    text-align: center;
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(251, 191, 36, 0.22), rgba(16, 185, 129, 0.12) 45%, transparent 72%),
+      var(--surface);
+    border: 1.5px solid rgba(251, 191, 36, 0.38);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    animation: nyPopIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  html[data-theme="amoled"] .ny-card {
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(251, 191, 36, 0.20), rgba(16, 185, 129, 0.10) 45%, transparent 70%),
+      #050608;
+    border-color: rgba(251, 191, 36, 0.42);
+  }
+  html[data-theme="light"] .ny-card {
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(251, 191, 36, 0.24), rgba(16, 185, 129, 0.10) 48%, transparent 72%),
+      #ffffff;
+    border-color: rgba(217, 119, 6, 0.42);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.26);
+  }
+  @keyframes nyPopIn {
+    0% { opacity: 0; transform: scale(0.86) translateY(18px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .ny-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0;
+  }
+  .ny-close:active { transform: scale(0.92); }
+  .ny-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.36);
+  }
+  html[data-theme="light"] .ny-badge {
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.14);
+  }
+  .ny-title {
+    margin: 2px 0 0 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.2px;
+  }
+  .ny-year {
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -1.5px;
+    background: linear-gradient(135deg, #fde68a 0%, #fbbf24 42%, var(--accent-hover) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #fbbf24;
+    margin-top: -6px;
+  }
+  html[data-theme="light"] .ny-year {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 45%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .ny-quote-box {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 15px;
+    margin-top: 2px;
+  }
+  .ny-quote {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.52;
+    color: var(--text);
+  }
+  .ny-wish {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: var(--text-muted);
+    max-width: 300px;
+  }
+  .ny-divider {
+    width: 44px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.7), transparent);
+    margin: 2px 0 0 0;
+  }
+  .ny-from {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: #fbbf24;
+  }
+  html[data-theme="light"] .ny-from { color: #b45309; }
+  .ny-cta {
+    width: 100%;
+    height: 46px;
+    margin-top: 4px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+    color: var(--accent-fg);
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    transition: transform 0.12s ease;
+  }
+  .ny-cta:active { transform: scale(0.97); }
+  .ny-preview-note {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: -4px;
+  }
+
   @media print {
     html, body, #app, .grid-viewport {
       height: auto !important;
@@ -1523,7 +1847,7 @@
       background: #ffffff !important;
       color: #000000 !important;
     }
-    .header-actions, .quick-add, .fab, .popover-backdrop, .modal-backdrop, .alert-banner, .toast-stack {
+    .header-actions, .quick-add, .fab, .popover-backdrop, .modal-backdrop, .ny-backdrop, .alert-banner, .toast-stack {
       display: none !important;
     }
     .col-num, .col-task, thead th {
@@ -1535,6 +1859,7 @@
     .check-btn { border-color: #999 !important; }
     .check-btn.is-done { background: #10b981 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .check-btn.is-miss { background: #ef4444 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .check-btn.is-off { background: #3b82f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
 </head>
@@ -1613,6 +1938,12 @@
     <input type="text" class="quick-input" id="quickInput" placeholder="Write a task to add to your sheet..." maxlength="60" autocomplete="off" />
     <button type="submit" class="add-btn">Add</button>
   </form>
+  <div class="grid-legend" aria-label="Color legend">
+    <span class="leg-item"><span class="leg-dot is-sun"></span>Sunday off</span>
+    <span class="leg-item"><span class="leg-dot is-off"></span>Busy off</span>
+    <span class="leg-item"><span class="leg-dot is-done"></span>Done</span>
+    <span class="leg-item" style="margin-left:auto;color:var(--text-dim);">Tap date → Off / Note</span>
+  </div>
 
   <main class="grid-viewport" id="gridViewport">
     <table class="daygrid-table" id="gridTable">
@@ -1840,8 +2171,9 @@
       </div>
       <div class="io-card">
         <div class="field-label" style="margin:0;">App Updates</div>
-        <div class="io-desc">Installed version: <b id="installedVersionText">v1.0.1 (Build 2)</b><span id="updateCheckStatus"></span></div>
+        <div class="io-desc">Installed version: <b id="installedVersionText">v1.0.3 (Build 4)</b><span id="updateCheckStatus"></span></div>
         <button type="button" class="btn-secondary" id="btnCheckUpdates" style="width:100%;">Check for Updates</button>
+        <button type="button" class="btn-secondary" id="btnPreviewNewYear" style="width:100%;">✨ Preview New Year Pop-up</button>
       </div>
     </div>
     <div class="sheet-foot">
@@ -1892,7 +2224,7 @@
 <div class="modal-backdrop is-hidden" id="notesModal">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="notesModalTitle">
     <div class="sheet-head">
-      <span class="sheet-title" id="notesModalTitle">Daily Notes</span>
+      <span class="sheet-title" id="notesModalTitle">Notes &amp; Off Day</span>
       <button class="close-btn" id="notesCloseBtn" aria-label="Close">×</button>
     </div>
     <div class="sheet-body">
@@ -1910,6 +2242,25 @@
         </div>
       </div>
 
+      <div class="offday-card" id="offDayCard">
+        <div class="reminder-top">
+          <div>
+            <div class="reminder-title">Busy / Off Day (Blue)</div>
+            <div class="reminder-sub">Skips reminders &amp; keeps streaks safe</div>
+          </div>
+          <label class="switch offday-switch" aria-label="Mark date as Busy or Off Day">
+            <input type="checkbox" id="offDayToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="pill-row is-hidden" id="offDayLabelRow">
+          <button type="button" class="pill off-pill" data-off-label="Busy off">Busy off</button>
+          <button type="button" class="pill off-pill" data-off-label="Holiday">Holiday</button>
+          <button type="button" class="pill off-pill" data-off-label="Rest">Rest</button>
+          <button type="button" class="pill off-pill" data-off-label="Travel">Travel</button>
+        </div>
+      </div>
+
       <div>
         <div class="field-label">Note</div>
         <textarea class="note-textarea" id="noteTextInput" maxlength="5000" placeholder="Write your daily note, study summary, or reminder here..."></textarea>
@@ -1920,7 +2271,7 @@
       </div>
 
       <div>
-        <div class="field-label">Saved Notes (<span id="savedNotesCount">0</span>)</div>
+        <div class="field-label">Saved Notes &amp; Off Days (<span id="savedNotesCount">0</span>)</div>
         <div class="saved-notes-list" id="savedNotesList"></div>
       </div>
     </div>
@@ -1928,6 +2279,25 @@
       <button type="button" class="btn-danger is-hidden" id="btnDeleteNote">Delete</button>
       <button type="button" class="btn-primary" id="btnSaveNote">Save Note</button>
     </div>
+  </div>
+</div>
+
+<!-- Happy New Year Pop-up -->
+<div class="ny-backdrop is-hidden" id="newYearModal" role="dialog" aria-modal="true" aria-labelledby="nyTitle">
+  <canvas class="ny-canvas" id="nyConfettiCanvas"></canvas>
+  <div class="ny-card">
+    <button type="button" class="ny-close" id="nyCloseBtn" aria-label="Close">×</button>
+    <div class="ny-badge" id="nyBadge">✨ New Chapter · 2027</div>
+    <h2 class="ny-title" id="nyTitle">Happy New Year</h2>
+    <div class="ny-year" id="nyYear">2027</div>
+    <div class="ny-quote-box">
+      <p class="ny-quote" id="nyQuote">“New year, fresh grid. Stay focused, trust the process, and make every single day count.”</p>
+    </div>
+    <p class="ny-wish">Wishing you consistency, focus, and small wins every day ahead.</p>
+    <div class="ny-divider"></div>
+    <div class="ny-from" id="nyFrom">— from Roshan</div>
+    <button type="button" class="ny-cta" id="nyStartBtn">Start 2027 →</button>
+    <div class="ny-preview-note is-hidden" id="nyPreviewNote">Preview mode — shows automatically once on Jan 1–3</div>
   </div>
 </div>
 
@@ -1954,8 +2324,8 @@
   const MAX_LOOP_CYCLES = 20;
 
   /* ---------- In-App Update Config (auto-synced from version.json by GitHub Actions) ---------- */
-  const APP_VERSION_CODE = 2;
-  const APP_VERSION_NAME = "1.0.1";
+  const APP_VERSION_CODE = 4;
+  const APP_VERSION_NAME = "1.0.3";
   const UPDATE_INFO_URL = "https://raw.githubusercontent.com/rsharmax74/daygrid/main/version.json";
   const DEFAULT_APK_URL = "https://github.com/rsharmax74/daygrid/releases/latest/download/DayGrid.apk";
 
@@ -2027,7 +2397,8 @@
         { id: "t7", name: "Science",         color: "#818cf8", schedule: "weekdays", customDays: [1,2,3,4,5],     reminder: defaultReminder() }
       ],
       records: {},
-      notes: {}
+      notes: {},
+      offDays: {}
     };
   }
 
@@ -2078,8 +2449,12 @@
         const cleanDay = {};
         for (const tid of Object.keys(dayObj)) {
           const val = dayObj[tid];
-          if (val === "done" || val === "miss" || val === 1 || val === 2) {
-            cleanDay[tid] = (val === 1 || val === "done") ? "done" : "miss";
+          if (val === "done" || val === 1) {
+            cleanDay[tid] = "done";
+          } else if (val === "miss" || val === 2) {
+            cleanDay[tid] = "miss";
+          } else if (val === "off" || val === 3) {
+            cleanDay[tid] = "off";
           }
         }
         if (Object.keys(cleanDay).length) records[dk] = cleanDay;
@@ -2093,7 +2468,19 @@
         if (txt) notes[dk] = txt;
       }
     }
-    return { version: 5, themeMode, paletteId, customAccent, tasks, records, notes };
+    const offDays = {};
+    if (raw.offDays && typeof raw.offDays === "object") {
+      for (const dk of Object.keys(raw.offDays)) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) continue;
+        const v = raw.offDays[dk];
+        if (v === true) {
+          offDays[dk] = "Busy off";
+        } else if (typeof v === "string" && v.trim()) {
+          offDays[dk] = v.trim().slice(0, 30);
+        }
+      }
+    }
+    return { version: 5, themeMode, paletteId, customAccent, tasks, records, notes, offDays };
   }
 
   function loadState() {
@@ -2379,6 +2766,12 @@
   function svgCross() {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
   }
+  function svgOff() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="18" y2="12"></line></svg>';
+  }
+  function isOffDayDate(dk) {
+    return Boolean(state.offDays && state.offDays[dk]);
+  }
 
   function getStickyWidth() {
     const numEl = $("gridHead").querySelector(".col-num");
@@ -2408,13 +2801,15 @@
       const th = document.createElement("th");
       th.className = "col-day";
       th.dataset.day = String(d);
-      if (dow === 0) th.classList.add("is-sunday");
+      const isOffCol = isOffDayDate(thDk);
+      if (isOffCol) th.classList.add("is-offday-col");
+      else if (dow === 0) th.classList.add("is-sunday");
       if (viewYear === today.y && viewMonth === today.m && d === today.d) th.classList.add("is-today");
       if (state.notes && state.notes[thDk]) {
         th.classList.add("has-note");
-        th.title = "View note for " + thDk;
+        th.title = (isOffCol ? (state.offDays[thDk] + " · ") : "") + "View note for " + thDk;
       } else {
-        th.title = "Add note for " + thDk;
+        th.title = isOffCol ? (state.offDays[thDk] + " · Tap to edit") : ("Tap to mark Off / add note for " + thDk);
       }
       th.innerHTML = '<div class="day-head"><span class="day-num">' + d + '</span><span class="day-dow">' + DOW_SHORT[dow] + '</span></div>';
       th.addEventListener("click", () => openNotesModal(thDk));
@@ -2481,21 +2876,26 @@
         const val = (state.records[dk] && state.records[dk][task.id]) || "";
         const scheduled = isScheduledOn(task, dow);
 
+        const isOffCol = isOffDayDate(dk);
         const td = document.createElement("td");
         td.className = "col-day";
-        if (dow === 0) td.classList.add("is-sunday");
+        if (isOffCol) td.classList.add("is-offday-col");
+        else if (dow === 0) td.classList.add("is-sunday");
         if (viewYear === today.y && viewMonth === today.m && d === today.d) td.classList.add("is-today");
 
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "check-btn";
-        if (!scheduled && !val) btn.classList.add("is-offday");
+        if ((!scheduled || isOffCol) && !val) btn.classList.add("is-offday");
         if (val === "done") {
           btn.classList.add("is-done");
           btn.innerHTML = svgCheck();
         } else if (val === "miss") {
           btn.classList.add("is-miss");
           btn.innerHTML = svgCross();
+        } else if (val === "off") {
+          btn.classList.add("is-off");
+          btn.innerHTML = svgOff();
         }
         btn.setAttribute("aria-label", task.name + " " + dk + " " + (val || "empty"));
         btn.addEventListener("click", () => cycleCell(task.id, dk, btn, scheduled));
@@ -2686,6 +3086,9 @@
   }
 
   function onRowPointerDown(e, idx, tr, requireLongPress) {
+    if (window.getSelection) {
+      try { const sel = window.getSelection(); if (sel && sel.removeAllRanges) sel.removeAllRanges(); } catch (_) {}
+    }
     if (state.tasks.length < 2) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (dragState.active || dragState.pending) cancelActiveDrag();
@@ -2771,7 +3174,7 @@
   function cycleCell(taskId, dk, btn, scheduled) {
     if (!state.records[dk]) state.records[dk] = {};
     const cur = state.records[dk][taskId] || "";
-    const next = cur === "" ? "done" : (cur === "done" ? "miss" : "");
+    const next = cur === "" ? "done" : (cur === "done" ? "miss" : (cur === "miss" ? "off" : ""));
 
     if (next) state.records[dk][taskId] = next;
     else {
@@ -2779,17 +3182,23 @@
       if (!Object.keys(state.records[dk]).length) delete state.records[dk];
     }
 
-    btn.classList.remove("is-done", "is-miss", "is-offday");
+    btn.classList.remove("is-done", "is-miss", "is-off", "is-offday");
     if (next === "done") {
       btn.classList.add("is-done");
       btn.innerHTML = svgCheck();
     } else if (next === "miss") {
       btn.classList.add("is-miss");
       btn.innerHTML = svgCross();
+    } else if (next === "off") {
+      btn.classList.add("is-off");
+      btn.innerHTML = svgOff();
     } else {
       btn.innerHTML = "";
-      if (!scheduled) btn.classList.add("is-offday");
+      if (!scheduled || isOffDayDate(dk)) btn.classList.add("is-offday");
     }
+
+    const t = state.tasks.find(x => x.id === taskId);
+    btn.setAttribute("aria-label", (t ? t.name : "Task") + " " + dk + " " + (next || "empty"));
 
     if (navigator.vibrate) { try { navigator.vibrate(10); } catch (_) {} }
     saveState();
@@ -2884,7 +3293,9 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "mini-cal-day";
-      if (dow === 0) btn.classList.add("is-sun");
+      const cDk = dateKey(calYear, calMonth, d);
+      if (isOffDayDate(cDk)) btn.classList.add("is-off");
+      else if (dow === 0) btn.classList.add("is-sun");
       if (calYear === today.y && calMonth === today.m && d === today.d) btn.classList.add("is-today");
       btn.textContent = String(d);
       btn.addEventListener("click", () => {
@@ -3122,7 +3533,9 @@
     state.tasks.forEach(task => {
       if (!task.reminder || !task.reminder.enabled) return;
       if (!isScheduledOn(task, dow)) return;
-      if (state.records[dk] && state.records[dk][task.id] === "done") return;
+      if (isOffDayDate(dk)) return;
+      const todayRec = state.records[dk] && state.records[dk][task.id];
+      if (todayRec === "done" || todayRec === "off") return;
 
       const snz = snoozedReminders[task.id];
       if (snz && now.getTime() >= snz) {
@@ -3145,13 +3558,15 @@
 
   /* ---------- Achievements & Stats ---------- */
   function computeStats() {
-    let totalDone = 0, totalMiss = 0, monthDone = 0, monthMiss = 0;
+    let totalDone = 0, totalMiss = 0, totalOff = 0;
+    let monthDone = 0, monthMiss = 0, monthOff = 0, monthOffDays = 0;
     const prefix = viewYear + "-" + pad2(viewMonth + 1) + "-";
     const dayCounts = {};
+    const bridgeSet = new Set();
 
     for (const dk of Object.keys(state.records)) {
       const obj = state.records[dk];
-      let doneInDay = 0;
+      let doneInDay = 0, missInDay = 0, offInDay = 0;
       for (const tid of Object.keys(obj)) {
         if (obj[tid] === "done") {
           totalDone++;
@@ -3159,32 +3574,51 @@
           if (dk.startsWith(prefix)) monthDone++;
         } else if (obj[tid] === "miss") {
           totalMiss++;
+          missInDay++;
           if (dk.startsWith(prefix)) monthMiss++;
+        } else if (obj[tid] === "off") {
+          totalOff++;
+          offInDay++;
+          if (dk.startsWith(prefix)) monthOff++;
         }
       }
       if (doneInDay > 0) dayCounts[dk] = doneInDay;
+      else if (offInDay > 0 && missInDay === 0) bridgeSet.add(dk);
     }
 
-    const sortedDays = Object.keys(dayCounts).sort();
+    if (state.offDays && typeof state.offDays === "object") {
+      for (const dk of Object.keys(state.offDays)) {
+        if (!state.offDays[dk]) continue;
+        if (dk.startsWith(prefix)) monthOffDays++;
+        if (!dayCounts[dk]) bridgeSet.add(dk);
+      }
+    }
+
+    const doneKeys = Object.keys(dayCounts);
+    const unionDays = Array.from(new Set([...doneKeys, ...bridgeSet])).sort();
     let bestStreak = 0, curStreak = 0, prevMs = null;
-    sortedDays.forEach(dk => {
+    unionDays.forEach(dk => {
       const p = dk.split("-").map(Number);
       const ms = Date.UTC(p[0], p[1] - 1, p[2]);
-      if (prevMs !== null && ms - prevMs === 86400000) curStreak++;
-      else curStreak = 1;
-      if (curStreak > bestStreak) bestStreak = curStreak;
+      if (prevMs !== null && ms - prevMs > 86400000) curStreak = 0;
+      if (dayCounts[dk]) {
+        curStreak++;
+        if (curStreak > bestStreak) bestStreak = curStreak;
+      }
       prevMs = ms;
     });
 
-    const hasPerfectDay = Object.keys(dayCounts).some(dk => {
+    const hasPerfectDay = doneKeys.some(dk => {
+      if (isOffDayDate(dk)) return false;
       const p = dk.split("-").map(Number);
       const dow = new Date(p[0], p[1] - 1, p[2]).getDay();
-      const req = state.tasks.filter(t => isScheduledOn(t, dow));
-      return req.length > 0 && req.every(t => state.records[dk] && state.records[dk][t.id] === "done");
+      const rec = state.records[dk] || {};
+      const req = state.tasks.filter(t => isScheduledOn(t, dow) && rec[t.id] !== "off");
+      return req.length > 0 && req.every(t => rec[t.id] === "done");
     });
 
     const hasReminder = state.tasks.some(t => t.reminder && t.reminder.enabled);
-    return { totalDone, totalMiss, monthDone, monthMiss, bestStreak, hasPerfectDay, hasReminder };
+    return { totalDone, totalMiss, totalOff, monthDone, monthMiss, monthOff, monthOffDays, bestStreak, hasPerfectDay, hasReminder };
   }
 
   function getAchievements() {
@@ -3214,26 +3648,31 @@
     const prefix = viewYear + "-" + pad2(viewMonth + 1) + "-";
     const mDays = daysInMonth(viewYear, viewMonth);
 
+    const offSummary = st.monthOffDays + ' full day' + (st.monthOffDays === 1 ? '' : 's') + ' · ' + st.monthOff + ' task box' + (st.monthOff === 1 ? '' : 'es');
     let html = '<div class="stat-cards">' +
       '<div class="stat-box"><div class="stat-num" style="color:var(--done)">' + st.monthDone + '</div><div class="stat-lbl">Done this month</div></div>' +
       '<div class="stat-box"><div class="stat-num" style="color:var(--miss)">' + st.monthMiss + '</div><div class="stat-lbl">Missed this month</div></div>' +
-      '<div class="stat-box"><div class="stat-num">' + rate + '%</div><div class="stat-lbl">Success rate</div></div>' +
-      '<div class="stat-box"><div class="stat-num">' + st.bestStreak + 'd</div><div class="stat-lbl">Best streak</div></div>' +
-      '</div>';
+      '<div class="stat-box"><div class="stat-num">' + rate + '%</div><div class="stat-lbl">Success rate' + ((st.monthOff || st.monthOffDays) ? ' (excl. off)' : '') + '</div></div>' +
+      '<div class="stat-box"><div class="stat-num">' + st.bestStreak + 'd</div><div class="stat-lbl">Best streak (off bridged)</div></div>' +
+      '</div>' +
+      '<div class="stat-off-bar"><span>Off / Busy this month</span><span>' + offSummary + '</span></div>';
 
     if (state.tasks.length) {
       html += '<div class="field-label" style="margin-top:4px;">Task Breakdown</div>';
       state.tasks.forEach(t => {
-        let dCnt = 0, schedCnt = 0;
+        let dCnt = 0, schedCnt = 0, offCnt = 0;
         for (let d = 1; d <= mDays; d++) {
           const dow = new Date(viewYear, viewMonth, d).getDay();
-          if (isScheduledOn(t, dow)) schedCnt++;
           const dk = prefix + pad2(d);
-          if (state.records[dk] && state.records[dk][t.id] === "done") dCnt++;
+          const val = (state.records[dk] && state.records[dk][t.id]) || "";
+          const isOffCol = isOffDayDate(dk);
+          if (val === "done") dCnt++;
+          if (val === "off" || (isOffCol && isScheduledOn(t, dow) && val !== "done" && val !== "miss")) offCnt++;
+          if (val === "done" || (isScheduledOn(t, dow) && !isOffCol && val !== "off")) schedCnt++;
         }
         const pct = schedCnt ? Math.min(100, Math.round((dCnt / schedCnt) * 100)) : 0;
         html += '<div class="progress-item">' +
-          '<div class="progress-head"><span style="color:' + t.color + '">' + escHtml(t.name) + '</span><span>' + dCnt + '/' + schedCnt + ' (' + pct + '%)</span></div>' +
+          '<div class="progress-head"><span style="color:' + t.color + '">' + escHtml(t.name) + '</span><span>' + dCnt + '/' + schedCnt + ' (' + pct + '%)' + (offCnt ? ' · ' + offCnt + ' off' : '') + '</span></div>' +
           '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;background:' + t.color + '"></div></div>' +
           '</div>';
       });
@@ -3390,7 +3829,8 @@
     let hCells = cellInline(2, 0, "#", 1) + cellInline(2, 1, "Task", 1) + cellInline(2, 2, "Schedule", 1);
     for (let d = 1; d <= mDays; d++) {
       const dow = new Date(viewYear, viewMonth, d).getDay();
-      hCells += cellInline(2, 2 + d, d + " " + DOW_SHORT[dow], dow === 0 ? 4 : 1);
+      const hdk = dateKey(viewYear, viewMonth, d);
+      hCells += cellInline(2, 2 + d, d + " " + DOW_SHORT[dow], isOffDayDate(hdk) ? 6 : (dow === 0 ? 4 : 1));
     }
     rows.push('<row r="2">' + hCells + '</row>');
 
@@ -3402,8 +3842,8 @@
       for (let d = 1; d <= mDays; d++) {
         const dk = dateKey(viewYear, viewMonth, d);
         const val = (state.records[dk] && state.records[dk][t.id]) || "";
-        const lbl = val === "done" ? "DONE" : (val === "miss" ? "MISS" : "");
-        rc += cellInline(rIdx, 2 + d, lbl, val === "done" ? 2 : (val === "miss" ? 3 : 0));
+        const lbl = val === "done" ? "DONE" : (val === "miss" ? "MISS" : (val === "off" ? "OFF" : ""));
+        rc += cellInline(rIdx, 2 + d, lbl, val === "done" ? 2 : (val === "miss" ? 3 : (val === "off" ? 5 : 0)));
       }
       rows.push('<row r="' + rIdx + '">' + rc + '</row>');
     });
@@ -3423,39 +3863,50 @@
     const sheet2 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + bRows.join("") + '</sheetData></worksheet>';
 
-    const noteKeys = state.notes ? Object.keys(state.notes).sort().reverse() : [];
-    const nRows = ['<row r="1">' + cellInline(1, 0, "Date", 1) + cellInline(1, 1, "Note", 1) + '</row>'];
+    const noteDateSet = new Set([
+      ...(state.notes ? Object.keys(state.notes) : []),
+      ...(state.offDays ? Object.keys(state.offDays) : [])
+    ]);
+    const noteKeys = Array.from(noteDateSet).sort().reverse();
+    const nRows = ['<row r="1">' + cellInline(1, 0, "Date", 1) + cellInline(1, 1, "Day Status", 1) + cellInline(1, 2, "Note", 1) + '</row>'];
     noteKeys.forEach((dk, idx) => {
-      nRows.push('<row r="' + (idx + 2) + '">' + cellInline(idx + 2, 0, dk, 0) + cellInline(idx + 2, 1, state.notes[dk], 0) + '</row>');
+      const offLbl = (state.offDays && state.offDays[dk]) ? state.offDays[dk] : "";
+      const noteTxt = (state.notes && state.notes[dk]) ? state.notes[dk] : "";
+      nRows.push('<row r="' + (idx + 2) + '">' + cellInline(idx + 2, 0, dk, 0) + cellInline(idx + 2, 1, offLbl, offLbl ? 6 : 0) + cellInline(idx + 2, 2, noteTxt, 0) + '</row>');
     });
     const sheet3 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-      '<cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="60" customWidth="1"/></cols>' +
+      '<cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="16" customWidth="1"/><col min="3" max="3" width="60" customWidth="1"/></cols>' +
       '<sheetData>' + nRows.join("") + '</sheetData></worksheet>';
 
     const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-      '<fonts count="3">' +
+      '<fonts count="4">' +
         '<font><sz val="11"/><name val="Calibri"/></font>' +
         '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
         '<font><b/><sz val="11"/><color rgb="FFDC2626"/><name val="Calibri"/></font>' +
+        '<font><b/><sz val="11"/><color rgb="FF2563EB"/><name val="Calibri"/></font>' +
       '</fonts>' +
-      '<fills count="6">' +
+      '<fills count="8">' +
         '<fill><patternFill patternType="none"/></fill>' +
         '<fill><patternFill patternType="gray125"/></fill>' +
         '<fill><patternFill patternType="solid"><fgColor rgb="FF10B981"/></patternFill></fill>' +
         '<fill><patternFill patternType="solid"><fgColor rgb="FFEF4444"/></patternFill></fill>' +
         '<fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/></patternFill></fill>' +
         '<fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FF3B82F6"/></patternFill></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFDBEAFE"/></patternFill></fill>' +
       '</fills>' +
       '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
       '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-      '<cellXfs count="5">' +
+      '<cellXfs count="7">' +
         '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
         '<xf numFmtId="0" fontId="1" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
         '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
         '<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
         '<xf numFmtId="0" fontId="2" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="6" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+        '<xf numFmtId="0" fontId="3" fillId="7" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
       '</cellXfs></styleSheet>';
 
     const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -3640,6 +4091,10 @@
           const dk = dateKey(y, m, d);
           if (!newRecords[dk]) newRecords[dk] = {};
           newRecords[dk][id] = "miss";
+        } else if (cv === "OFF" || cv === "BUSY" || cv === "SKIP" || cv === "-" || cv === "3") {
+          const dk = dateKey(y, m, d);
+          if (!newRecords[dk]) newRecords[dk] = {};
+          newRecords[dk][id] = "off";
         }
       }
     }
@@ -3674,8 +4129,11 @@
     for (let d = 1; d <= mDays; d++) {
       const dow = new Date(viewYear, viewMonth, d).getDay();
       const cx = xStart + (d - 1) * cellW;
-      if (dow === 0) cmds.push("0.35 0.12 0.14 rg " + cx + " " + (y - rowH) + " " + cellW + " " + rowH + " re f");
-      cmds.push("BT /F2 7 Tf " + (dow === 0 ? "0.97 0.45 0.45" : "0.90 0.92 0.96") + " rg " + (cx + 4) + " " + (y - rowH + 6) + " Td (" + d + ") Tj ET");
+      const hdk = dateKey(viewYear, viewMonth, d);
+      const isOffCol = isOffDayDate(hdk);
+      if (isOffCol) cmds.push("0.15 0.31 0.56 rg " + cx + " " + (y - rowH) + " " + cellW + " " + rowH + " re f");
+      else if (dow === 0) cmds.push("0.35 0.12 0.14 rg " + cx + " " + (y - rowH) + " " + cellW + " " + rowH + " re f");
+      cmds.push("BT /F2 7 Tf " + (isOffCol ? "0.58 0.77 0.99" : (dow === 0 ? "0.97 0.45 0.45" : "0.90 0.92 0.96")) + " rg " + (cx + 4) + " " + (y - rowH + 6) + " Td (" + d + ") Tj ET");
     }
     y -= rowH;
 
@@ -3695,6 +4153,11 @@
         } else if (val === "miss") {
           cmds.push("0.94 0.27 0.27 rg " + (cx + 2) + " " + (y - rowH + 3) + " " + (cellW - 4) + " " + (rowH - 6) + " re f");
           cmds.push("BT /F2 7 Tf 1 1 1 rg " + (cx + Math.max(3, cellW / 2 - 2)) + " " + (y - rowH + 6) + " Td (X) Tj ET");
+        } else if (val === "off") {
+          cmds.push("0.23 0.51 0.96 rg " + (cx + 2) + " " + (y - rowH + 3) + " " + (cellW - 4) + " " + (rowH - 6) + " re f");
+          cmds.push("BT /F2 7 Tf 1 1 1 rg " + (cx + Math.max(3, cellW / 2 - 2)) + " " + (y - rowH + 6) + " Td (O) Tj ET");
+        } else if (isOffDayDate(dk)) {
+          cmds.push("0.11 0.20 0.34 rg " + (cx + 1) + " " + (y - rowH + 1) + " " + (cellW - 2) + " " + (rowH - 2) + " re f");
         } else if (dow === 0) {
           cmds.push("0.22 0.11 0.13 rg " + (cx + 1) + " " + (y - rowH + 1) + " " + (cellW - 2) + " " + (rowH - 2) + " re f");
         }
@@ -3704,7 +4167,7 @@
     });
 
     const st = computeStats();
-    cmds.push("BT /F1 9 Tf 0.65 0.71 0.80 rg 24 28 Td (" + pdfEsc("Legend: D = Done, X = Not Done  |  Month Done: " + st.monthDone + "  |  Month Missed: " + st.monthMiss + "  |  Tasks: " + state.tasks.length) + ") Tj ET");
+    cmds.push("BT /F1 9 Tf 0.65 0.71 0.80 rg 24 28 Td (" + pdfEsc("Legend: D = Done, X = Not Done, O = Off/Busy  |  Done: " + st.monthDone + "  |  Missed: " + st.monthMiss + "  |  Off: " + st.monthOff + " (" + st.monthOffDays + " full)") + ") Tj ET");
 
     const streamStr = cmds.join("\n");
     const jsonB64 = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
@@ -3808,9 +4271,12 @@
   function getDoneTodayIds() {
     const now = new Date();
     const dk = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+    if (isOffDayDate(dk)) {
+      return { dk, ids: state.tasks.map(t => t.id) };
+    }
     const rec = state.records[dk];
     if (!rec) return { dk, ids: [] };
-    return { dk, ids: Object.keys(rec).filter(tid => rec[tid] === "done") };
+    return { dk, ids: Object.keys(rec).filter(tid => rec[tid] === "done" || rec[tid] === "off") };
   }
 
   function scheduleNativeReminderSync(immediate) {
@@ -4150,14 +4616,15 @@
       closeTaskModal();
       ["themeModal","statsModal","achModal","ioModal"].forEach(id => $(id).classList.add("is-hidden"));
       if (!$("notesModal").classList.contains("is-hidden")) closeNotesModal();
+      if (!$("newYearModal").classList.contains("is-hidden")) closeNewYearModal();
       if (!$("updateModal").classList.contains("is-hidden")) closeUpdateModal();
     }
   });
 
-  window.addEventListener("pagehide", () => { cancelActiveDrag(); stopAllAudio(); });
+  window.addEventListener("pagehide", () => { cancelActiveDrag(); stopAllAudio(); stopNewYearConfetti(); });
   window.addEventListener("blur", cancelActiveDrag);
   document.addEventListener("visibilitychange", async () => {
-    if (document.hidden) { cancelActiveDrag(); stopAllAudio(); return; }
+    if (document.hidden) { cancelActiveDrag(); stopAllAudio(); stopNewYearConfetti(); return; }
     refreshNotifStatusUI();
     scheduleNativeReminderSync(false);
     if (updPhase === "permission_required" && nativeUpdater && typeof nativeUpdater.canInstallPackages === "function") {
@@ -4178,6 +4645,7 @@
       renderGrid();
       requestAnimationFrame(() => scrollToDay(today.d, false));
     }
+    setTimeout(maybeShowNewYearPopup, 450);
   });
 
   /* ---------- Daily Notes Engine ---------- */
@@ -4208,7 +4676,9 @@
     if (!dot) return;
     const todayDk = dateKey(today.y, today.m, today.d);
     const hasTodayNote = Boolean(state.notes && state.notes[todayDk]);
-    dot.classList.toggle("is-hidden", !hasTodayNote);
+    const isTodayOff = isOffDayDate(todayDk);
+    dot.classList.toggle("is-hidden", !hasTodayNote && !isTodayOff);
+    dot.classList.toggle("is-off", !hasTodayNote && isTodayOff);
   }
 
   function resetNoteDeleteBtn() {
@@ -4240,17 +4710,36 @@
     $("btnDeleteNote").classList.toggle("is-hidden", !saved);
   }
 
+  function updateOffDayCardUI() {
+    const card = $("offDayCard");
+    const toggle = $("offDayToggle");
+    const labelRow = $("offDayLabelRow");
+    if (!card || !toggle || !labelRow) return;
+    const lbl = (state.offDays && state.offDays[activeNoteDate]) || "";
+    const on = Boolean(lbl);
+    toggle.checked = on;
+    card.classList.toggle("is-active", on);
+    labelRow.classList.toggle("is-hidden", !on);
+    labelRow.querySelectorAll(".off-pill").forEach(p => {
+      p.classList.toggle("is-active", p.dataset.offLabel === lbl);
+    });
+  }
+
   function renderSavedNotesList() {
     const listEl = $("savedNotesList");
     const countEl = $("savedNotesCount");
-    const keys = state.notes ? Object.keys(state.notes).sort().reverse() : [];
+    const allKeys = new Set([
+      ...(state.notes ? Object.keys(state.notes) : []),
+      ...(state.offDays ? Object.keys(state.offDays) : [])
+    ]);
+    const keys = Array.from(allKeys).sort().reverse();
     countEl.textContent = String(keys.length);
     listEl.innerHTML = "";
 
     if (!keys.length) {
       const empty = document.createElement("div");
       empty.style.cssText = "font-size:12.5px;color:var(--text-dim);padding:10px 4px;text-align:center;";
-      empty.textContent = "No saved notes yet. Pick a date above and tap Save Note.";
+      empty.textContent = "No saved notes or off days yet.";
       listEl.appendChild(empty);
       return;
     }
@@ -4259,12 +4748,18 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "saved-note-item" + (dk === activeNoteDate ? " is-active" : "");
+      const offLbl = (state.offDays && state.offDays[dk]) || "";
+      const noteTxt = (state.notes && state.notes[dk]) || "";
       const head = document.createElement("div");
       head.className = "saved-note-head";
-      head.innerHTML = '<span>' + escHtml(formatPrettyDate(dk)) + '</span><span>' + escHtml(dk) + '</span>';
+      head.innerHTML =
+        '<span>' + escHtml(formatPrettyDate(dk)) + '</span>' +
+        '<span class="saved-note-badges">' +
+        (offLbl ? '<span class="note-off-badge">' + escHtml(offLbl) + '</span>' : '') +
+        '<span>' + escHtml(dk) + '</span></span>';
       const prev = document.createElement("div");
       prev.className = "saved-note-preview";
-      prev.textContent = state.notes[dk].replace(/\s+/g, " ");
+      prev.textContent = noteTxt ? noteTxt.replace(/\s+/g, " ") : "Marked as off day (no note text)";
       btn.appendChild(head);
       btn.appendChild(prev);
       btn.addEventListener("click", () => {
@@ -4283,6 +4778,7 @@
     $("noteDateInput").value = dk;
     $("noteDatePretty").textContent = formatPrettyDate(dk);
     $("noteTextInput").value = (state.notes && state.notes[dk]) || "";
+    updateOffDayCardUI();
     updateNoteEditorStatus();
     renderSavedNotesList();
   }
@@ -4290,6 +4786,7 @@
   function openNotesModal(dk) {
     cancelActiveDrag();
     if (!state.notes || typeof state.notes !== "object") state.notes = {};
+    if (!state.offDays || typeof state.offDays !== "object") state.offDays = {};
     const targetDk = (typeof dk === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dk))
       ? dk
       : dateKey(today.y, today.m, today.d);
@@ -4312,6 +4809,39 @@
   $("notePrevDay").addEventListener("click", () => setNoteDate(shiftDateKey(activeNoteDate, -1)));
   $("noteNextDay").addEventListener("click", () => setNoteDate(shiftDateKey(activeNoteDate, 1)));
   $("noteTodayBtn").addEventListener("click", () => setNoteDate(dateKey(today.y, today.m, today.d)));
+
+  $("offDayToggle").addEventListener("change", () => {
+    if (!state.offDays || typeof state.offDays !== "object") state.offDays = {};
+    const on = $("offDayToggle").checked;
+    if (on) {
+      if (!state.offDays[activeNoteDate]) state.offDays[activeNoteDate] = "Busy off";
+      showToast("Marked " + activeNoteDate + " as " + state.offDays[activeNoteDate]);
+    } else {
+      delete state.offDays[activeNoteDate];
+      showToast("Removed off day for " + activeNoteDate);
+    }
+    saveState();
+    updateOffDayCardUI();
+    renderSavedNotesList();
+    const vp = $("gridViewport");
+    const sl = vp ? vp.scrollLeft : 0, st = vp ? vp.scrollTop : 0;
+    renderGrid();
+    if (vp) { vp.scrollLeft = sl; vp.scrollTop = st; }
+  });
+
+  $("offDayLabelRow").addEventListener("click", e => {
+    const btn = e.target.closest("[data-off-label]");
+    if (!btn) return;
+    if (!state.offDays || typeof state.offDays !== "object") state.offDays = {};
+    state.offDays[activeNoteDate] = btn.dataset.offLabel;
+    saveState();
+    updateOffDayCardUI();
+    renderSavedNotesList();
+    const vp = $("gridViewport");
+    const sl = vp ? vp.scrollLeft : 0, st = vp ? vp.scrollTop : 0;
+    renderGrid();
+    if (vp) { vp.scrollLeft = sl; vp.scrollTop = st; }
+  });
   $("noteTextInput").addEventListener("input", updateNoteEditorStatus);
 
   $("btnSaveNote").addEventListener("click", () => {
@@ -4497,6 +5027,7 @@
   }
 
   function openUpdateModal(info) {
+    if (!$("newYearModal").classList.contains("is-hidden")) closeNewYearModal();
     pendingUpdate = info;
     $("updCurBadge").textContent = "v" + installedVersionName;
     $("updNewBadge").textContent = "v" + info.versionName;
@@ -4613,6 +5144,205 @@
   $("updActionBtn").addEventListener("click", handleUpdateAction);
   $("updateModal").addEventListener("click", e => { if (e.target === $("updateModal")) closeUpdateModal(); });
 
+  /* ---------- Happy New Year Pop-up Engine (Auto Jan 1–3, Once/Year + Preview) ---------- */
+  let nyRafId = null;
+  let nyActiveYear = null;
+  let nyIsPreview = false;
+  let nyFallbackTimer = null;
+  let nyAttemptedAutoThisLoad = false;
+
+  function nySeenKey(year) {
+    return "daygrid_ny_seen_" + year;
+  }
+
+  function hasSeenNewYear(year) {
+    try { return localStorage.getItem(nySeenKey(year)) === "1"; } catch (_) { return false; }
+  }
+
+  function markNewYearSeen(year) {
+    try { localStorage.setItem(nySeenKey(year), "1"); } catch (_) {}
+  }
+
+  function stopNewYearConfetti() {
+    if (nyRafId !== null) {
+      cancelAnimationFrame(nyRafId);
+      nyRafId = null;
+    }
+    const canvas = $("nyConfettiCanvas");
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function startNewYearConfetti() {
+    stopNewYearConfetti();
+    const canvas = $("nyConfettiCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    canvas.width = Math.max(1, Math.floor(w * dpr));
+    canvas.height = Math.max(1, Math.floor(h * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const palette = ["#fbbf24", "#fde68a", "#10b981", "#34d399", "#38bdf8", "#f472b6", "#ffffff"];
+    const pieces = [];
+    for (let i = 0; i < 68; i++) {
+      pieces.push({
+        x: Math.random() * w,
+        y: -20 - Math.random() * h * 0.65,
+        w: 5 + Math.random() * 6,
+        h: 7 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: 1.8 + Math.random() * 2.5,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.14,
+        sway: Math.random() * Math.PI * 2,
+        color: palette[i % palette.length],
+        round: i % 4 === 0
+      });
+    }
+
+    const startMs = performance.now();
+    const maxDurationMs = 4800;
+
+    function tick(nowMs) {
+      const elapsed = nowMs - startMs;
+      const modal = $("newYearModal");
+      if (!modal || modal.classList.contains("is-hidden") || elapsed > maxDurationMs) {
+        stopNewYearConfetti();
+        return;
+      }
+      ctx.clearRect(0, 0, w, h);
+      const fade = elapsed > maxDurationMs - 1100
+        ? Math.max(0, (maxDurationMs - elapsed) / 1100)
+        : 1;
+      ctx.globalAlpha = fade;
+
+      for (let i = 0; i < pieces.length; i++) {
+        const p = pieces[i];
+        p.sway += 0.04;
+        p.x += p.vx + Math.sin(p.sway) * 0.65;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y > h + 24 && elapsed < maxDurationMs - 1800) {
+          p.y = -18;
+          p.x = Math.random() * w;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.round) {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.w * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * 0.62);
+        }
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      nyRafId = requestAnimationFrame(tick);
+    }
+    nyRafId = requestAnimationFrame(tick);
+  }
+
+  function playNewYearChime(fromUserGesture) {
+    try {
+      if (!fromUserGesture && audioCtx && audioCtx.state !== "running") return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) {
+        if (!fromUserGesture) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") {
+        if (!fromUserGesture) return;
+        audioCtx.resume().catch(() => {});
+      }
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, idx) => {
+        tone(audioCtx, f, idx * 0.09, 0.72, "triangle", 0.09);
+      });
+    } catch (_) {}
+  }
+
+  function openNewYearModal(year, isPreview) {
+    nyActiveYear = year;
+    nyIsPreview = Boolean(isPreview);
+    $("nyBadge").textContent = "✨ New Chapter · " + year;
+    $("nyYear").textContent = String(year);
+    $("nyStartBtn").textContent = "Start " + year + " →";
+    $("nyPreviewNote").classList.toggle("is-hidden", !nyIsPreview);
+    if (!nyIsPreview) {
+      markNewYearSeen(year);
+    }
+    $("newYearModal").classList.remove("is-hidden");
+    startNewYearConfetti();
+    playNewYearChime(nyIsPreview);
+  }
+
+  function closeNewYearModal() {
+    stopNewYearConfetti();
+    if (nyActiveYear && !nyIsPreview) {
+      markNewYearSeen(nyActiveYear);
+    }
+    $("newYearModal").classList.add("is-hidden");
+  }
+
+  function anyBlockingModalOpen() {
+    return ["updateModal","taskModal","themeModal","statsModal","achModal","ioModal","notesModal"].some(id => {
+      const el = $(id);
+      return el && !el.classList.contains("is-hidden");
+    });
+  }
+
+  function maybeShowNewYearPopup() {
+    const now = new Date();
+    if (now.getMonth() !== 0 || now.getDate() < 1 || now.getDate() > 3) return;
+    const yr = now.getFullYear();
+    if (hasSeenNewYear(yr)) return;
+    if (anyBlockingModalOpen()) return;
+    const nyEl = $("newYearModal");
+    if (nyEl && !nyEl.classList.contains("is-hidden")) return;
+    openNewYearModal(yr, false);
+  }
+
+  function getPreviewNewYear() {
+    const now = new Date();
+    if (now.getMonth() === 0 && now.getDate() <= 3) return now.getFullYear();
+    if (now.getMonth() === 11) return now.getFullYear() + 1;
+    return now.getFullYear();
+  }
+
+  $("btnPreviewNewYear").addEventListener("click", () => {
+    $("ioModal").classList.add("is-hidden");
+    openNewYearModal(getPreviewNewYear(), true);
+  });
+  $("nyCloseBtn").addEventListener("click", closeNewYearModal);
+  $("nyStartBtn").addEventListener("click", closeNewYearModal);
+  $("newYearModal").addEventListener("click", e => {
+    if (e.target === $("newYearModal")) closeNewYearModal();
+  });
+
+  /* ---------- Disable Accidental Long-Press Text Selection (except inputs) ---------- */
+  function isEditableTarget(el) {
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || Boolean(el.isContentEditable);
+  }
+  document.addEventListener("selectstart", e => {
+    if (!isEditableTarget(e.target)) e.preventDefault();
+  });
+  document.addEventListener("contextmenu", e => {
+    if (!isEditableTarget(e.target)) e.preventDefault();
+  });
+
   /* ---------- Boot ---------- */
   try {
     applyTheme();
@@ -4624,7 +5354,21 @@
     initInstalledVersion().then(() => {
       refreshNotifStatusUI();
       scheduleNativeReminderSync(true);
-      setTimeout(() => checkForUpdates(false), 1800);
+      setTimeout(() => {
+        checkForUpdates(false).finally(() => {
+          clearTimeout(nyFallbackTimer);
+          if (!nyAttemptedAutoThisLoad) {
+            nyAttemptedAutoThisLoad = true;
+            setTimeout(maybeShowNewYearPopup, 300);
+          }
+        });
+      }, 1400);
+      nyFallbackTimer = setTimeout(() => {
+        if (!nyAttemptedAutoThisLoad) {
+          nyAttemptedAutoThisLoad = true;
+          maybeShowNewYearPopup();
+        }
+      }, 4200);
     });
   } catch (err) {
     document.body.innerHTML =
