@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "1.0.1",
+  "versionCode": 4,
+  "versionName": "1.0.3",
   "apkUrl": "https://github.com/rsharmax74/daygrid/releases/latest/download/DayGrid.apk",
-  "notes": "Added Daily Notes icon in the header — pick any date to write, save, edit, or delete notes. Notes are stored safely on your device and included in Excel/PDF backups."
+  "notes": "Happy New Year 2027 pop-up from Roshan (shows automatically once on Jan 1–3 with confetti & motivational quote, plus a Preview button in Export/Import). Includes Blue Off/Busy days and press-and-hold text selection fix."
 }
